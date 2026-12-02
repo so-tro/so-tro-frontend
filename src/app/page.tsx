@@ -1,38 +1,32 @@
-import { connection } from "next/server";
-import { Suspense } from "react";
+"use client";
 
-const API_URL = process.env.API_URL ?? "http://localhost:5026";
-
-type Health = { status: string; database: boolean };
-
-async function getHealth(): Promise<Health | null> {
-  try {
-    const res = await fetch(`${API_URL}/api/health`);
-    return res.ok ? await res.json() : null;
-  } catch {
-    return null;
-  }
-}
-
-async function SystemStatus() {
-  await connection();
-  const health = await getHealth();
-
-  return (
-    <ul className="space-y-1">
-      <li>Backend: {health ? "đã kết nối" : "không kết nối được"}</li>
-      <li>Database: {health?.database ? "đã kết nối" : "không kết nối được"}</li>
-    </ul>
-  );
-}
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useAuth } from "@/lib/auth";
 
 export default function Home() {
+  const router = useRouter();
+  const { user, logout } = useAuth();
+
+  useEffect(() => {
+    if (user === null) router.replace("/login");
+  }, [user, router]);
+
+  if (!user) return null;
+
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
       <h1 className="text-3xl font-semibold">Sổ Trọ</h1>
-      <Suspense fallback={<p>Đang kiểm tra kết nối...</p>}>
-        <SystemStatus />
-      </Suspense>
+      <p className="text-muted">Xin chào, {user.fullName}</p>
+      <button
+        onClick={async () => {
+          await logout();
+          router.replace("/login");
+        }}
+        className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold"
+      >
+        Đăng xuất
+      </button>
     </main>
   );
 }
