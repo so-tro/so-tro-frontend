@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckIcon } from "./ui";
+import { CheckIcon } from "@/components/ui/form";
 
 const points = [
   "Chốt số điện nước và tính tiền tự động",

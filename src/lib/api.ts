@@ -27,6 +27,10 @@ export class ApiError extends Error {
   }
 }
 
+/** Đổi mọi lỗi bắt được thành ApiError để hiển thị. */
+export const toApiError = (e: unknown) =>
+  e instanceof ApiError ? e : new ApiError(0, undefined, "Có lỗi xảy ra.");
+
 let accessToken: string | null = null;
 
 export function setAccessToken(token: string | null) {

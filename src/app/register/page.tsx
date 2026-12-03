@@ -15,7 +15,7 @@ import {
   PhoneIcon,
   SubmitButton,
   UserIcon,
-} from "@/components/auth/ui";
+} from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 

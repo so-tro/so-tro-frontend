@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AuthShell, PageTitle } from "@/components/auth/AuthShell";
-import { Field, MailIcon, Notice, SubmitButton } from "@/components/auth/ui";
+import { Field, MailIcon, Notice, SubmitButton } from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
 
 export default function ForgotPasswordPage() {

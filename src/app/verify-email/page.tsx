@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { AuthShell, PageTitle } from "@/components/auth/AuthShell";
-import { Notice } from "@/components/auth/ui";
+import { Notice } from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
 
 function VerifyEmail() {

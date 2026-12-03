@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { AuthShell, PageTitle } from "@/components/auth/AuthShell";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { useGoogleSignIn } from "@/components/auth/useGoogleSignIn";
-import { Field, MailIcon, Notice, PasswordField, SubmitButton } from "@/components/auth/ui";
+import { Field, MailIcon, Notice, PasswordField, SubmitButton } from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
