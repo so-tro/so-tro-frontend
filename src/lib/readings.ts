@@ -18,18 +18,33 @@ export type Meter = {
   note: string | null;
 };
 
+export type BillLine = {
+  name: string;
+  quantity: number;
+  unit: string;
+  /** null: không có một đơn giá chung, ví dụ điện bậc thang. */
+  unitPrice: number | null;
+  amount: number;
+};
+
+export type Bill = { lines: BillLine[]; total: number };
+
 export type ReadingRoom = {
   roomId: string;
   roomCode: string;
   tenantName: string | null;
   electricity: Meter;
   water: Meter;
+  /** Tính theo số đã lưu, null khi chưa đủ số hoặc chưa có giá. */
+  bill: Bill | null;
 };
 
 export type ReadingSheet = {
   period: string;
   /** false: nhà không tính nước theo đồng hồ. */
   needsWater: boolean;
+  /** Khác null: cả nhà chưa tính được tiền, nội dung là lý do. */
+  billingNotice: string | null;
   rooms: ReadingRoom[];
 };
 

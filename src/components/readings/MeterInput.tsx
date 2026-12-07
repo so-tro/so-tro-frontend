@@ -34,7 +34,7 @@ export function MeterInput({
 
   return (
     <div className="min-w-0">
-      <div className="mb-1 text-[13px] font-semibold md:hidden">{name}</div>
+      <div className="mb-1 text-[13px] font-semibold xl:hidden">{name}</div>
       <div className="grid grid-cols-3 items-center gap-2">
         {/* Số cũ: chỉ gõ được ở kỳ đầu tiên */}
         {meter.previousFromLastPeriod ? (
