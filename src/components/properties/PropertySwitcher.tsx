@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useProperties } from "./PropertyContext";
 
-/** Ô "Nhà trọ đang xem" ở đầu sidebar. */
+/** Ô "Nhà trọ đang xem" ở sidebar và thanh trên của điện thoại. */
 export function PropertySwitcher() {
   const { properties, current, select } = useProperties();
 
@@ -31,6 +31,9 @@ export function PropertySwitcher() {
           </option>
         ))}
       </select>
+      <span className="truncate text-xs text-muted">
+        {current.addressLine}, {current.ward}
+      </span>
     </label>
   );
 }

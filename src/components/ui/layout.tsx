@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Notice } from "./form";
 
 // ---- Khung trang ----
@@ -26,25 +25,11 @@ export function PageHeader({
   );
 }
 
-/** Khung bên phải chứa form hoặc chi tiết. `scroll`: cuộn tới khi mở, cho màn hình hẹp. */
-export function SidePanel({
-  title,
-  scroll = false,
-  children,
-}: {
-  title: string;
-  scroll?: boolean;
-  children: React.ReactNode;
-}) {
-  const section = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (scroll) section.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [scroll]);
-
+/** Khối nội dung có viền và tiêu đề. */
+export function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section ref={section} className="rounded-2xl border border-line bg-surface p-5 lg:w-[360px] lg:shrink-0">
-      <h2 className="mb-3 text-[17px] font-bold">{title}</h2>
+    <section className="flex min-w-0 flex-col gap-3.5 rounded-2xl border border-line bg-surface p-5">
+      <h2 className="text-[17px] font-bold">{title}</h2>
       {children}
     </section>
   );
@@ -79,13 +64,56 @@ export function LoadError({ message, onRetry }: { message: string; onRetry: () =
   );
 }
 
+/** Ô số liệu: nhãn, con số lớn, chú thích. */
+export function StatCard({ label, value, note }: { label: string; value: React.ReactNode; note?: string }) {
+  return (
+    <section className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <div className="text-[13px] text-muted">{label}</div>
+      <div className="mt-1 break-words text-xl font-bold sm:text-[26px]">{value}</div>
+      {note && <div className="mt-1 text-[13px] text-muted">{note}</div>}
+    </section>
+  );
+}
+
+/** Một dòng bấm được trong danh sách: tên, mô tả và giá trị bên phải. */
+export function ListRow({
+  title,
+  description,
+  value,
+  onClick,
+}: {
+  title: string;
+  description: string;
+  value?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center justify-between gap-3 border-t border-line pt-3 text-left"
+    >
+      <span className="min-w-0 break-words">
+        <span className="block text-sm font-semibold">{title}</span>
+        <span className="block text-[13px] text-muted">{description}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-3 text-sm font-semibold">
+        {value}
+        <span aria-hidden="true" className="text-muted">
+          ›
+        </span>
+      </span>
+    </button>
+  );
+}
+
 // ---- Nút ----
 
 const variants = {
   primary: "bg-primary text-white",
   soft: "bg-primary-soft text-primary-ink",
   outline: "border border-line bg-surface",
-  danger: "border border-line bg-surface text-danger",
+  danger: "bg-danger-soft text-danger",
 };
 
 /** Nút bấm thường (nút gửi form dùng SubmitButton). */

@@ -1,6 +1,8 @@
 export type Tab = {
   label: string;
   href?: string;
+  /** Các trang con cũng làm sáng tab này. */
+  also?: string[];
   /** Phần ruột của icon, thẻ <svg> do NavMenu dựng. */
   icon: React.ReactNode;
 };
@@ -48,10 +50,10 @@ export const tabs: Tab[] = [
     label: "Báo cáo",
     icon: <path d="M4 20V10 M10 20V4 M16 20v-8 M22 20H2" />,
   },
-  // Tạm trỏ thẳng vào "Nhà trọ của tôi" cho đến khi có màn Cài đặt.
   {
     label: "Cài đặt",
-    href: "/properties",
+    href: "/settings",
+    also: ["/properties", "/pricing"],
     icon: (
       <>
         <path d="M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M20 18h0" />
@@ -60,5 +62,21 @@ export const tabs: Tab[] = [
         <circle cx="18" cy="18" r="2" />
       </>
     ),
+  },
+];
+
+// ---- Điện thoại ----
+
+// 4 mục chính và "Thêm" chứa các màn còn lại.
+export const mobileTabs: Tab[] = [
+  tabs[0],
+  { ...tabs[2], label: "Chốt số" },
+  tabs[3],
+  tabs[4],
+  {
+    label: "Thêm",
+    href: "/more",
+    also: ["/rooms", "/properties", "/pricing", "/settings"],
+    icon: <path d="M4 6h16 M4 12h16 M4 18h16" />,
   },
 ];

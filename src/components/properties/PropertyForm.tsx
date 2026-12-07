@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Field, Notice, SubmitButton } from "@/components/ui/form";
-import { SidePanel } from "@/components/ui/layout";
+import { Field, Notice } from "@/components/ui/form";
+import { Modal, ModalActions } from "@/components/ui/Modal";
 import { ApiError, toApiError } from "@/lib/api";
 import { createProperty, updateProperty, type Property, type PropertyInput } from "@/lib/properties";
 
@@ -17,7 +17,7 @@ const fields: { key: keyof PropertyInput; label: string; placeholder: string; ma
 
 const empty: PropertyInput = { name: "", province: "", ward: "", addressLine: "" };
 
-/** Form thêm nhà trọ mới, hoặc sửa khi có `property`. */
+/** Hộp thoại thêm nhà trọ mới, hoặc sửa khi có `property`. */
 export function PropertyForm({
   property,
   onSaved,
@@ -45,7 +45,6 @@ export function PropertyForm({
     setLoading(true);
     try {
       const result = property ? await updateProperty(property.id, form) : await createProperty(form);
-      setForm(empty);
       await onSaved(result);
     } catch (e) {
       const apiError = toApiError(e);
@@ -57,32 +56,29 @@ export function PropertyForm({
   }
 
   return (
-    // Chỉ cuộn tới khi đang sửa, để trang không tự cuộn lúc mới mở.
-    <SidePanel title={property ? "Sửa nhà trọ" : "Thêm nhà trọ mới"} scroll={property !== null}>
+    <Modal title={property ? "Sửa nhà trọ" : "Thêm nhà trọ"} onClose={onCancel}>
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5" noValidate>
         {error && <Notice tone="error">{error.message}</Notice>}
-        {/* Các ô nhập */}
-        {fields.map((f) => (
-          <Field
-            key={f.key}
-            label={f.label}
-            placeholder={f.placeholder}
-            maxLength={f.maxLength}
-            value={form[f.key]}
-            onChange={(e) => setForm((current) => ({ ...current, [f.key]: e.target.value }))}
-            error={errors[f.key]}
-            required
-          />
-        ))}
 
-        {/* Nút gửi, hủy */}
-        <SubmitButton loading={loading}>{property ? "Lưu thay đổi" : "Tạo nhà trọ"}</SubmitButton>
-        {property && (
-          <button type="button" onClick={onCancel} className="text-sm font-semibold text-muted">
-            Hủy
-          </button>
-        )}
+        {/* Các ô nhập: tỉnh và phường nằm cùng một hàng */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {fields.map((f) => (
+            <div key={f.key} className={`flex ${f.key === "name" || f.key === "addressLine" ? "sm:col-span-2" : ""}`}>
+              <Field
+                label={f.label}
+                placeholder={f.placeholder}
+                maxLength={f.maxLength}
+                value={form[f.key]}
+                onChange={(e) => setForm((current) => ({ ...current, [f.key]: e.target.value }))}
+                error={errors[f.key]}
+                required
+              />
+            </div>
+          ))}
+        </div>
+
+        <ModalActions loading={loading} submitLabel="Lưu nhà trọ" onCancel={onCancel} />
       </form>
-    </SidePanel>
+    </Modal>
   );
 }

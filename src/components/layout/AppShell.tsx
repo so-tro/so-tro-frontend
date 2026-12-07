@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { PropertyProvider } from "@/components/properties/PropertyContext";
 import { useAuth } from "@/lib/auth";
+import { BottomNav } from "./BottomNav";
+import { MobileHeader } from "./MobileHeader";
 import { Sidebar } from "./Sidebar";
 
 /** Khung của các trang cần đăng nhập. Chưa đăng nhập thì chuyển về /login. */
@@ -21,10 +23,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <PropertyProvider>
       <div className="flex flex-1 flex-col md:flex-row">
-        {/* Menu bên trái */}
+        {/* Menu bên trái (màn rộng) hoặc thanh trên (điện thoại) */}
         <Sidebar />
-        {/* Nội dung trang */}
-        <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-8">{children}</main>
+        <MobileHeader />
+        {/* Nội dung trang. data-app: đổi kiểu ô nhập theo thiết kế bên trong ứng dụng. */}
+        <main data-app className="flex min-w-0 flex-1 flex-col gap-5 p-4 pb-24 md:p-8">
+          {children}
+        </main>
+        {/* Thanh tab dưới đáy (điện thoại) */}
+        <BottomNav />
       </div>
     </PropertyProvider>
   );

@@ -1,22 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Field, Notice, SubmitButton } from "@/components/ui/form";
-import { Button, SidePanel } from "@/components/ui/layout";
+import { Field, Notice } from "@/components/ui/form";
+import { Button } from "@/components/ui/layout";
+import { Modal, ModalActions } from "@/components/ui/Modal";
 import { MoneyField } from "@/components/ui/MoneyField";
 import { useSubmit } from "@/components/ui/useSubmit";
-import { createRoom, updateRoom, type Room } from "@/lib/rooms";
+import { createRoom, deleteRoom, updateRoom, type Room } from "@/lib/rooms";
 
-/** Form thêm một phòng, hoặc sửa khi có `room`. */
+/** Hộp thoại thêm một phòng, hoặc sửa khi có `room`. */
 export function RoomForm({
   propertyId,
   room,
+  tabs,
   onDone,
   onCancel,
 }: {
   propertyId: string;
   room: Room | null;
-  onDone: (message: string, roomId: string) => Promise<void>;
+  /** Nút chuyển giữa thêm một phòng và thêm nhiều phòng. */
+  tabs?: React.ReactNode;
+  onDone: (message: string, roomId?: string | null) => Promise<void>;
   onCancel: () => void;
 }) {
   // ---- State ----
@@ -39,32 +43,55 @@ export function RoomForm({
     });
   }
 
+  // ---- Xóa phòng ----
+  function remove(target: Room) {
+    if (!window.confirm(`Xóa phòng ${target.code}?`)) return;
+    run(async () => {
+      await deleteRoom(target.id);
+      await onDone(`Đã xóa phòng ${target.code}.`, null);
+    });
+  }
+
   return (
-    <SidePanel title={room ? `Sửa phòng ${room.code}` : "Thêm phòng"} scroll>
+    <Modal title={room ? `Sửa phòng ${room.code}` : "Thêm phòng"} onClose={onCancel}>
+      {tabs}
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5" noValidate>
         {error && <Notice tone="error">{error.message}</Notice>}
 
         {/* Các ô nhập */}
-        <Field
-          label="Số hoặc tên phòng"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          maxLength={20}
-          error={codeMissing ? "Vui lòng nhập mục này." : undefined}
-        />
-        <Field
-          label="Tầng"
-          inputMode="numeric"
-          value={floor}
-          onChange={(e) => setFloor(e.target.value.replace(/\D/g, "").slice(0, 2))}
-          hint="Từ 0 đến 50"
-        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field
+            label="Số hoặc tên phòng"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            maxLength={20}
+            error={codeMissing ? "Vui lòng nhập mục này." : undefined}
+          />
+          <Field
+            label="Tầng"
+            inputMode="numeric"
+            value={floor}
+            onChange={(e) => setFloor(e.target.value.replace(/\D/g, "").slice(0, 2))}
+            hint="Từ 0 đến 50"
+          />
+        </div>
         <MoneyField label="Giá thuê mỗi tháng" value={baseRent} onChange={setBaseRent} />
 
-        {/* Nút gửi, hủy */}
-        <SubmitButton loading={loading}>{room ? "Lưu thay đổi" : "Thêm phòng"}</SubmitButton>
-        <Button onClick={onCancel}>Hủy</Button>
+        {/* Nút. Chỉ xóa được phòng trống. */}
+        <ModalActions
+          loading={loading}
+          submitLabel="Lưu phòng"
+          onCancel={onCancel}
+          extra={
+            room &&
+            !room.tenancy && (
+              <Button variant="danger" disabled={loading} onClick={() => remove(room)}>
+                Xóa phòng
+              </Button>
+            )
+          }
+        />
       </form>
-    </SidePanel>
+    </Modal>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Field, Notice, SubmitButton } from "@/components/ui/form";
-import { Button, SidePanel } from "@/components/ui/layout";
+import { Field, Notice } from "@/components/ui/form";
+import { Modal, ModalActions } from "@/components/ui/Modal";
 import { MoneyField } from "@/components/ui/MoneyField";
 import { useSubmit } from "@/components/ui/useSubmit";
 import { formatMoney, today } from "@/lib/format";
@@ -38,7 +38,7 @@ export function CheckoutForm({
   }
 
   return (
-    <SidePanel title={`Trả phòng ${room.code}`} scroll>
+    <Modal title={`Trả phòng ${room.code}`} onClose={onCancel}>
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5" noValidate>
         {error && <Notice tone="error">{error.message}</Notice>}
         <p className="text-sm text-muted">
@@ -56,9 +56,8 @@ export function CheckoutForm({
         <Field label="Ghi chú" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
 
         {/* Nút gửi, hủy */}
-        <SubmitButton loading={loading}>Xác nhận trả phòng</SubmitButton>
-        <Button onClick={onCancel}>Hủy</Button>
+        <ModalActions loading={loading} submitLabel="Xác nhận trả phòng" onCancel={onCancel} />
       </form>
-    </SidePanel>
+    </Modal>
   );
 }

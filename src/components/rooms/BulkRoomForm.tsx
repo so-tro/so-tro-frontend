@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Field, Notice, SubmitButton } from "@/components/ui/form";
-import { Button, SidePanel } from "@/components/ui/layout";
+import { Field, Notice } from "@/components/ui/form";
+import { Modal, ModalActions } from "@/components/ui/Modal";
 import { MoneyField } from "@/components/ui/MoneyField";
 import { useSubmit } from "@/components/ui/useSubmit";
 import { createRoomsBulk } from "@/lib/rooms";
@@ -10,13 +10,16 @@ import { createRoomsBulk } from "@/lib/rooms";
 // Giữ ô số trong giới hạn của API.
 const clamp = (text: string, max: number) => Math.min(Number(text.replace(/\D/g, "")), max);
 
-/** Form tạo phòng hàng loạt theo tầng. */
+/** Hộp thoại tạo phòng hàng loạt theo tầng. */
 export function BulkRoomForm({
   propertyId,
+  tabs,
   onDone,
   onCancel,
 }: {
   propertyId: string;
+  /** Nút chuyển giữa thêm một phòng và thêm nhiều phòng. */
+  tabs: React.ReactNode;
   onDone: (message: string) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -37,6 +40,7 @@ export function BulkRoomForm({
   // ---- Gửi form ----
   function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (total === 0) return;
     run(async () => {
       const result = await createRoomsBulk(propertyId, { floors, roomsPerFloor: perFloor, baseRent });
       const skipped = result.skipped > 0 ? ` Bỏ qua ${result.skipped} phòng đã có.` : "";
@@ -45,7 +49,8 @@ export function BulkRoomForm({
   }
 
   return (
-    <SidePanel title="Tạo phòng hàng loạt" scroll>
+    <Modal title="Thêm phòng" onClose={onCancel}>
+      {tabs}
       <form onSubmit={onSubmit} className="flex flex-col gap-3.5" noValidate>
         {error && <Notice tone="error">{error.message}</Notice>}
 
@@ -75,9 +80,12 @@ export function BulkRoomForm({
         )}
 
         {/* Nút gửi, hủy */}
-        {total > 0 && <SubmitButton loading={loading}>Tạo {total} phòng</SubmitButton>}
-        <Button onClick={onCancel}>Hủy</Button>
+        <ModalActions
+          loading={loading}
+          submitLabel={total > 0 ? `Tạo ${total} phòng` : "Tạo phòng"}
+          onCancel={onCancel}
+        />
       </form>
-    </SidePanel>
+    </Modal>
   );
 }
