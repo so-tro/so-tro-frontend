@@ -28,6 +28,7 @@ export const tabs: Tab[] = [
   },
   {
     label: "Chốt số điện nước",
+    href: "/readings",
     icon: <path d="M13 2L4 14h7l-1 8 9-12h-7z" />,
   },
   {
