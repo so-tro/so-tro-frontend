@@ -1,32 +1,60 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useAuth } from "@/lib/auth";
+import { AppShell } from "@/components/layout/AppShell";
+import { CurrentProperty } from "@/components/properties/CurrentProperty";
+import { RoomGrid } from "@/components/rooms/RoomGrid";
+import { useRooms } from "@/components/rooms/useRooms";
+import { Card, EmptyState, LoadError, PageHeader, StatCard } from "@/components/ui/layout";
+import { formatMoney } from "@/lib/format";
+import type { Property } from "@/lib/properties";
 
-export default function Home() {
+export default function HomePage() {
+  return (
+    <AppShell>
+      <CurrentProperty emptyHint="xem tổng quan">{(property) => <Overview property={property} />}</CurrentProperty>
+    </AppShell>
+  );
+}
+
+/** Số liệu phòng và sơ đồ phòng của một nhà. Số tiền thu, nợ sẽ thêm khi có hóa đơn. */
+function Overview({ property }: { property: Property }) {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { rooms, error, reload } = useRooms(property.id);
 
-  useEffect(() => {
-    if (user === null) router.replace("/login");
-  }, [user, router]);
-
-  if (!user) return null;
+  // ---- Số liệu ----
+  const tenancies = rooms?.flatMap((room) => room.tenancy ?? []) ?? [];
+  const rent = tenancies.reduce((sum, tenancy) => sum + tenancy.rentAmount, 0);
+  const people = tenancies.reduce((sum, tenancy) => sum + tenancy.occupants, 0);
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
-      <h1 className="text-3xl font-semibold">Sổ Trọ</h1>
-      <p className="text-muted">Xin chào, {user.fullName}</p>
-      <button
-        onClick={async () => {
-          await logout();
-          router.replace("/login");
-        }}
-        className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold"
-      >
-        Đăng xuất
-      </button>
-    </main>
+    <>
+      <PageHeader title="Tổng quan" subtitle={property.name} />
+
+      {error ? (
+        <LoadError message={error.message} onRetry={reload} />
+      ) : rooms === null ? (
+        <p className="text-sm text-muted">Đang tải…</p>
+      ) : (
+        <>
+          {/* Các ô số liệu */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+            <StatCard label="Phòng đang thuê" value={`${tenancies.length} / ${rooms.length}`} />
+            <StatCard label="Phòng trống" value={rooms.length - tenancies.length} />
+            <StatCard label="Số người đang ở" value={people} />
+            <StatCard label="Tiền phòng mỗi tháng" value={formatMoney(rent)} note="Chưa gồm điện, nước, dịch vụ" />
+          </div>
+
+          {/* Sơ đồ phòng */}
+          {rooms.length === 0 ? (
+            <EmptyState>Nhà này chưa có phòng. Vào “Phòng và khách” để tạo.</EmptyState>
+          ) : (
+            <Card title="Sơ đồ phòng">
+              <RoomGrid rooms={rooms} onSelect={() => router.push("/rooms")} />
+            </Card>
+          )}
+        </>
+      )}
+    </>
   );
 }

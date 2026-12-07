@@ -72,22 +72,24 @@ const EyeOffIcon = (p: IconProps) => (
 
 type FieldProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "className"> & {
   label: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   error?: string;
   hint?: string;
 };
 
-/** Ô nhập có nhãn, biểu tượng bên trái và thông báo lỗi bên dưới. */
+/** Ô nhập có nhãn, biểu tượng bên trái (tùy chọn) và thông báo lỗi bên dưới. */
 export function Field({ label, icon, error, hint, ...input }: FieldProps) {
   return (
-    <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[13px] font-semibold">
+    <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[13px] font-semibold in-data-app:font-medium in-data-app:text-muted">
       {label}
       <span className="relative block">
-        <span className="absolute left-3.5 top-1/2 flex -translate-y-1/2 text-muted">{icon}</span>
+        {icon && <span className="absolute left-3.5 top-1/2 flex -translate-y-1/2 text-muted">{icon}</span>}
         <input
           {...input}
           aria-invalid={error ? true : undefined}
-          className={`box-border w-full rounded-xl border bg-surface py-3 pl-[42px] pr-3 text-[15px] font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 ${
+          className={`box-border w-full rounded-xl border bg-surface py-3 pr-3 text-[15px] font-normal text-ink outline-none in-data-app:bg-page focus:border-primary focus:ring-2 focus:ring-primary/25 ${
+            icon ? "pl-[42px]" : "pl-3.5"
+          } ${
             error ? "border-danger" : "border-line"
           }`}
         />
@@ -122,12 +124,23 @@ export function PasswordField({
   );
 }
 
-export function SubmitButton({ loading, children }: { loading: boolean; children: React.ReactNode }) {
+/** Nút gửi form. `compact`: cỡ nhỏ cho hàng nút trong hộp thoại. */
+export function SubmitButton({
+  loading,
+  compact = false,
+  children,
+}: {
+  loading: boolean;
+  compact?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <button
       type="submit"
       disabled={loading}
-      className="rounded-xl bg-primary px-4 py-3.5 text-[15px] font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+      className={`rounded-xl bg-primary px-4 font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 ${
+        compact ? "py-2.5 text-sm" : "py-3.5 text-[15px]"
+      }`}
     >
       {loading ? "Đang xử lý…" : children}
     </button>
