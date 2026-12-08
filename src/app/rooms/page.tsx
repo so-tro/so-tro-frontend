@@ -1,11 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { useProperties } from "@/components/properties/PropertyContext";
 import { BulkRoomForm } from "@/components/rooms/BulkRoomForm";
-import { CheckoutForm } from "@/components/rooms/CheckoutForm";
 import { RoomDetail } from "@/components/rooms/RoomDetail";
 import { RoomForm } from "@/components/rooms/RoomForm";
 import { RoomGrid } from "@/components/rooms/RoomGrid";
@@ -25,10 +25,11 @@ export default function RoomsPage() {
 }
 
 /** Hộp thoại đang mở. null: không mở gì. */
-type Dialog = "add" | "bulk" | "edit" | "tenancy" | "checkout" | null;
+type Dialog = "add" | "bulk" | "edit" | "tenancy" | null;
 
 /** Sơ đồ phòng của một nhà, khung chi tiết bên cạnh và các hộp thoại. */
 function RoomBoard({ property }: { property: Property }) {
+  const router = useRouter();
   const { reload: reloadProperties } = useProperties();
   const { rooms, error, reload } = useRooms(property.id);
 
@@ -83,8 +84,6 @@ function RoomBoard({ property }: { property: Property }) {
     if (dialog === "edit")
       return <RoomForm propertyId={property.id} room={selected} onDone={done} onCancel={close} />;
     if (dialog === "tenancy") return <TenancyForm room={selected} onDone={done} onCancel={close} />;
-    if (dialog === "checkout" && selected.tenancy)
-      return <CheckoutForm room={selected} tenancy={selected.tenancy} onDone={done} onCancel={close} />;
     return null;
   }
 
@@ -129,7 +128,7 @@ function RoomBoard({ property }: { property: Property }) {
               room={selected}
               scroll={selectedId !== null}
               onTenancy={() => open("tenancy")}
-              onCheckout={() => open("checkout")}
+              onCheckout={() => router.push(`/rooms/${selected.id}/checkout`)}
               onEdit={() => open("edit")}
             />
           )}

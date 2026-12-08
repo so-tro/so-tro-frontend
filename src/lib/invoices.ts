@@ -55,11 +55,12 @@ export type PaymentInfo = {
   qrImageUrl: string;
 };
 
-export type PaymentMethod = "Cash" | "BankTransfer";
+export type PaymentMethod = "Cash" | "BankTransfer" | "Deposit";
 
 export const paymentMethodLabels: Record<PaymentMethod, string> = {
   Cash: "Tiền mặt",
   BankTransfer: "Chuyển khoản",
+  Deposit: "Trừ cọc",
 };
 
 export type PaymentRecord = {
