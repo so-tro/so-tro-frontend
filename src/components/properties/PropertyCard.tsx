@@ -1,5 +1,10 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { NavIcon } from "@/components/layout/NavIcon";
 import { Button, InfoRow } from "@/components/ui/layout";
+import { formatMoney } from "@/lib/format";
+import { listDebts } from "@/lib/invoices";
 import type { Property } from "@/lib/properties";
 
 /** Thẻ một nhà trọ trong danh sách. */
@@ -15,6 +20,16 @@ export function PropertyCard({
   onOpen: () => void;
   onEdit: () => void;
 }) {
+  /** Tổng nợ của nhà; null khi đang tải hoặc tải lỗi. */
+  const [debt, setDebt] = useState<number | null>(null);
+
+  useEffect(() => {
+    listDebts(property.id).then(
+      (result) => setDebt(result.total),
+      () => setDebt(null),
+    );
+  }, [property.id]);
+
   return (
     <section
       className={`flex flex-col gap-3 rounded-2xl border-2 bg-surface p-5 ${
@@ -47,8 +62,7 @@ export function PropertyCard({
       <dl>
         <InfoRow label="Phòng" value={property.roomCount} />
         <InfoRow label="Đang thuê" value={`${property.occupiedCount} / ${property.roomCount}`} />
-        {/* TODO: tạm ghi 0đ, nối số thật khi làm hóa đơn và thu tiền. */}
-        <InfoRow label="Còn nợ kỳ này" value="0đ" />
+        <InfoRow label="Còn nợ" value={debt === null ? "–" : formatMoney(debt)} />
       </dl>
 
       {/* Thao tác */}

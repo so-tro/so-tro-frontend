@@ -22,7 +22,7 @@ export function BillDialog({ roomCode, bill, onClose }: { roomCode: string; bill
       </dl>
 
       <p className="text-[13px] text-muted">
-        Tính tròn tháng, chưa gồm nợ kỳ trước. Phí gửi xe đang tính 0đ. Đây chưa phải hóa đơn.
+        Tính tròn tháng, chưa gồm nợ kỳ trước (cộng vào khi lập hóa đơn). Phí gửi xe đang tính 0đ. Đây chưa phải hóa đơn.
       </p>
       <div className="flex justify-end">
         <Button onClick={onClose}>Đóng</Button>
