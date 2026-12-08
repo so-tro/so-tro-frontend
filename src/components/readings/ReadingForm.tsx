@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Notice } from "@/components/ui/form";
 import { Button, PageHeader } from "@/components/ui/layout";
 import { useSubmit } from "@/components/ui/useSubmit";
+import { formatMoney } from "@/lib/format";
 import { saveReadings, type MeterKind, type ReadingRoom, type ReadingSheet } from "@/lib/readings";
+import { BillDialog } from "./BillDialog";
 import { evaluate, isChanged, kindsOf, meterKey, meterOf, toDrafts, toInput, type MeterDraft } from "./draft";
 import { MeterReplaceForm } from "./MeterReplaceForm";
 import { ReadingProgress } from "./ReadingProgress";
@@ -33,6 +36,7 @@ export function ReadingForm({
   const [drafts, setDrafts] = useState(saved);
   const [replacing, setReplacing] = useState<{ room: ReadingRoom; kind: MeterKind } | null>(null);
   const [success, setSuccess] = useState(false);
+  const [billRoom, setBillRoom] = useState<ReadingRoom | null>(null);
   const { loading, error, run } = useSubmit();
 
   // ---- Số liệu suy ra từ bảng nháp ----
@@ -48,6 +52,7 @@ export function ReadingForm({
   const done = sheet.rooms.filter((room) =>
     meters.filter((m) => m.room === room).every((m) => m.consumption !== null),
   ).length;
+  const billed = sheet.rooms.flatMap((room) => (room.bill ? [room.bill.total] : []));
 
   // ---- Xử lý sự kiện ----
   function change(key: string, draft: MeterDraft) {
@@ -87,6 +92,14 @@ export function ReadingForm({
       {/* Kết quả lưu */}
       {error && <Notice tone="error">{error.message}</Notice>}
       {success && <Notice tone="success">Đã lưu số kỳ này.</Notice>}
+      {sheet.billingNotice && (
+        <Notice tone="warn">
+          {sheet.billingNotice}{" "}
+          <Link href="/pricing" className="font-semibold underline">
+            Cấu hình giá
+          </Link>
+        </Notice>
+      )}
 
       <ReadingProgress done={done} total={sheet.rooms.length} high={meters.filter((m) => m.high).length} />
 
@@ -94,10 +107,24 @@ export function ReadingForm({
         rooms={sheet.rooms}
         kinds={kinds}
         drafts={drafts}
+        saved={saved}
         onChange={change}
+        onShowBill={setBillRoom}
         onReplace={(room, kind) => setReplacing({ room, kind })}
       />
-      <p className="text-[13px] text-muted">Nhấn Enter để chuyển sang phòng kế tiếp. Có thể lưu khi mới nhập một phần.</p>
+      <div className="flex flex-wrap justify-between gap-2 text-[13px] text-muted">
+        <p>Nhấn Enter để chuyển sang phòng kế tiếp. Có thể lưu khi mới nhập một phần.</p>
+        {billed.length > 0 && (
+          <p className="font-semibold text-ink">
+            Tạm tính {billed.length} phòng: {formatMoney(billed.reduce((sum, total) => sum + total, 0))}
+          </p>
+        )}
+      </div>
+
+      {/* Chi tiết tiền */}
+      {billRoom?.bill && (
+        <BillDialog roomCode={billRoom.roomCode} bill={billRoom.bill} onClose={() => setBillRoom(null)} />
+      )}
 
       {/* Thay đồng hồ */}
       {replacing && (

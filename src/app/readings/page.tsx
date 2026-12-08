@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { ReadingForm } from "@/components/readings/ReadingForm";
 import { EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
+import { MonthPicker, thisMonth } from "@/components/ui/MonthPicker";
 import { toApiError, type ApiError } from "@/lib/api";
 import type { Property } from "@/lib/properties";
 import { getReadings, type ReadingSheet } from "@/lib/readings";
@@ -16,12 +17,6 @@ export default function ReadingsPage() {
       <CurrentProperty emptyHint="chốt số">{(property) => <PropertyReadings property={property} />}</CurrentProperty>
     </AppShell>
   );
-}
-
-/** Tháng hiện tại của máy, dạng yyyy-mm. */
-function thisMonth() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
 /** Chốt số của một nhà theo từng kỳ. */
@@ -52,7 +47,7 @@ function PropertyReadings({ property }: { property: Property }) {
 
   // ---- Xử lý sự kiện ----
   function changeMonth(next: string) {
-    if (!next || next === month) return;
+    if (next === month) return;
     if (dirty.current && !window.confirm("Số vừa nhập chưa lưu sẽ mất. Vẫn chuyển kỳ?")) return;
     dirty.current = false;
     setSheet(null);
@@ -61,16 +56,7 @@ function PropertyReadings({ property }: { property: Property }) {
 
   // ---- Giao diện ----
   const subtitle = `${property.name} · Số cũ lấy từ kỳ trước, kỳ đầu tiên nhập tay.`;
-  const monthPicker = (
-    <input
-      type="month"
-      aria-label="Kỳ chốt số"
-      value={month}
-      max={thisMonth()}
-      onChange={(e) => changeMonth(e.target.value)}
-      className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-semibold"
-    />
-  );
+  const monthPicker = <MonthPicker value={month} onChange={changeMonth} />;
 
   // Kỳ đang tải có thể khác kỳ của dữ liệu cũ, nên so lại trước khi hiện.
   const ready = !loadError && sheet?.period === `${month}-01`;

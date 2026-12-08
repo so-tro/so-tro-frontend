@@ -33,6 +33,7 @@ export const tabs: Tab[] = [
   },
   {
     label: "Hóa đơn",
+    href: "/invoices",
     icon: <path d="M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8" />,
   },
   {

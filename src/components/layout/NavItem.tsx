@@ -30,7 +30,11 @@ export function NavItem({
       </span>
     );
 
-  const active = pathname === tab.href || tab.also?.includes(pathname) === true;
+  // Trang con (ví dụ /invoices/123) cũng làm sáng mục cha.
+  const active =
+    pathname === tab.href ||
+    (tab.href !== "/" && pathname.startsWith(`${tab.href}/`)) ||
+    tab.also?.includes(pathname) === true;
   return (
     <Link
       href={tab.href}
