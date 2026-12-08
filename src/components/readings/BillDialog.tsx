@@ -3,14 +3,7 @@
 import { Button, InfoRow } from "@/components/ui/layout";
 import { Modal } from "@/components/ui/Modal";
 import { formatMoney } from "@/lib/format";
-import type { Bill, BillLine } from "@/lib/readings";
-
-/** Mô tả cách ra số tiền của một dòng, ví dụ "120 kWh × 4.000đ". */
-function describe({ quantity, unit, unitPrice }: BillLine) {
-  if (unit === "xe" && quantity === 0) return "miễn phí";
-  const amount = `${quantity.toLocaleString("vi-VN")} ${unit}`;
-  return unitPrice === null ? (unit === "lần" ? "" : amount) : `${amount} × ${formatMoney(unitPrice)}`;
-}
+import { describeBillLine, type Bill } from "@/lib/readings";
 
 /** Hộp thoại chi tiết tiền tạm tính của một phòng. */
 export function BillDialog({ roomCode, bill, onClose }: { roomCode: string; bill: Bill; onClose: () => void }) {
@@ -21,7 +14,7 @@ export function BillDialog({ roomCode, bill, onClose }: { roomCode: string; bill
         {bill.lines.map((line, index) => (
           <InfoRow
             key={index}
-            label={describe(line) ? `${line.name} (${describe(line)})` : line.name}
+            label={describeBillLine(line) ? `${line.name} (${describeBillLine(line)})` : line.name}
             value={formatMoney(line.amount)}
           />
         ))}

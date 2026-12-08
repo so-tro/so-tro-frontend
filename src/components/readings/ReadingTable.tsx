@@ -51,6 +51,7 @@ export function ReadingTable({
           <div className="min-w-0">
             <div className="text-[15px] font-bold">{room.roomCode}</div>
             <div className="truncate text-[13px] text-muted">{room.tenantName ?? "Đã trả phòng"}</div>
+            {room.locked && <div className="text-xs text-warn">Đã phát hành hóa đơn</div>}
           </div>
           {kinds.map((kind) => {
             const key = meterKey(room.roomId, kind);
@@ -61,6 +62,7 @@ export function ReadingTable({
                 kind={kind}
                 meter={meterOf(room, kind)}
                 draft={drafts[key]}
+                locked={room.locked}
                 onChange={(draft) => onChange(key, draft)}
                 onReplace={() => onReplace(room, kind)}
               />
