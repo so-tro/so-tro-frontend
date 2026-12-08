@@ -4,10 +4,11 @@ import { useState } from "react";
 import { Button, Card } from "@/components/ui/layout";
 import type { Invoice } from "@/lib/invoices";
 
-/** Thao tác theo trạng thái: nháp thì sửa và phát hành, đã phát hành thì gửi link hoặc hủy. */
+/** Thao tác theo trạng thái: nháp thì sửa và phát hành, đã phát hành thì thu tiền, gửi link hoặc hủy. */
 export function InvoiceActions({
   invoice,
   busy,
+  onPay,
   onIssue,
   onAdd,
   onDelete,
@@ -15,6 +16,7 @@ export function InvoiceActions({
 }: {
   invoice: Invoice;
   busy: boolean;
+  onPay: () => void;
   onIssue: () => void;
   onAdd: () => void;
   onDelete: () => void;
@@ -47,15 +49,24 @@ export function InvoiceActions({
         </>
       ) : (
         <>
-          <Button variant="primary" onClick={copy}>
+          {/* Đã chuyển nợ sang kỳ sau thì thu ở hóa đơn đó */}
+          {!invoice.carriedToInvoiceId && (
+            <Button variant="primary" onClick={onPay}>
+              Thu tiền
+            </Button>
+          )}
+          <Button variant="soft" onClick={copy}>
             {copied ? "Đã chép link" : "Chép link gửi khách"}
           </Button>
           <a href={path} target="_blank" className="rounded-xl bg-primary-soft px-4 py-2.5 text-center text-sm font-semibold text-primary-ink">
             Xem như khách · In
           </a>
-          <Button variant="danger" onClick={onVoid}>
-            Hủy hóa đơn
-          </Button>
+          {/* Có tiền hoặc đã chuyển nợ thì phải gỡ trước mới hủy được */}
+          {!invoice.carriedToInvoiceId && invoice.paidAmount === 0 && (
+            <Button variant="danger" onClick={onVoid}>
+              Hủy hóa đơn
+            </Button>
+          )}
         </>
       )}
     </Card>

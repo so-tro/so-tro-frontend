@@ -38,6 +38,7 @@ export const tabs: Tab[] = [
   },
   {
     label: "Công nợ",
+    href: "/debts",
     icon: <path d="M3 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l2-3h12 M16 14h3" />,
   },
   {

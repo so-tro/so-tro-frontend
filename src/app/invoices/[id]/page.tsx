@@ -6,6 +6,8 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { AdjustmentForm } from "@/components/invoices/AdjustmentForm";
 import { InvoiceActions } from "@/components/invoices/InvoiceActions";
 import { InvoiceLines } from "@/components/invoices/InvoiceLines";
+import { PaymentForm } from "@/components/invoices/PaymentForm";
+import { PaymentHistory } from "@/components/invoices/PaymentHistory";
 import { PaymentQr } from "@/components/invoices/PaymentQr";
 import { StatusBadge } from "@/components/invoices/StatusBadge";
 import { VoidForm } from "@/components/invoices/VoidForm";
@@ -15,15 +17,18 @@ import { Card, InfoRow, LoadError, PageHeader } from "@/components/ui/layout";
 import { formatMonth } from "@/components/ui/MonthPicker";
 import { useSubmit } from "@/components/ui/useSubmit";
 import { toApiError, type ApiError } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import {
   addAdjustment,
+  addPayment,
   deleteInvoice,
   getInvoice,
   issueInvoice,
   removeAdjustment,
   voidInvoice,
+  voidPayment,
   type Invoice,
+  type PaymentRecord,
 } from "@/lib/invoices";
 
 export default function InvoiceDetailPage() {
@@ -44,7 +49,9 @@ function InvoiceDetail() {
   const router = useRouter();
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
-  const [dialog, setDialog] = useState<"adjust" | "void" | null>(null);
+  const [dialog, setDialog] = useState<"adjust" | "void" | "pay" | null>(null);
+  /** Lần thu đang hỏi lý do hủy. */
+  const [voiding, setVoiding] = useState<PaymentRecord | null>(null);
   const { loading, error, run } = useSubmit();
 
   // ---- Tải dữ liệu ----
@@ -99,22 +106,38 @@ function InvoiceDetail() {
         <Notice tone="warn">Số liệu đã thay đổi từ lúc tạo nháp. Về danh sách và bấm &quot;Cập nhật nháp&quot;.</Notice>
       )}
       {invoice.status === "Void" && <Notice tone="warn">Hóa đơn đã hủy. Lý do: {invoice.voidReason}</Notice>}
+      {invoice.carriedToInvoiceId && invoice.carriedToPeriod && (
+        <Notice tone="warn">
+          Số còn lại đã chuyển sang hóa đơn kỳ {formatMonth(invoice.carriedToPeriod)}.{" "}
+          <Link href={`/invoices/${invoice.carriedToInvoiceId}`} className="font-semibold underline">
+            Mở hóa đơn đó
+          </Link>
+        </Notice>
+      )}
 
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
         {/* Các khoản */}
-        <Card title="Chi tiết">
-          <InvoiceLines
-            lines={invoice.lines}
-            total={invoice.total}
-            onRemove={draft ? (line) => apply(() => removeAdjustment(id, line.id)) : undefined}
-          />
-        </Card>
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card title="Chi tiết">
+            <InvoiceLines
+              lines={invoice.lines}
+              total={invoice.total}
+              paid={invoice.paidAmount}
+              onRemove={draft ? (line) => apply(() => removeAdjustment(id, line.id)) : undefined}
+            />
+          </Card>
+
+          {/* Lịch sử thu */}
+          {invoice.payments.length > 0 && (
+            <PaymentHistory payments={invoice.payments} onVoid={invoice.carriedToInvoiceId ? undefined : setVoiding} />
+          )}
+        </div>
 
         <div className="flex flex-col gap-5">
           {/* Trạng thái */}
           <Card title="Trạng thái">
             <div>
-              <StatusBadge status={invoice.status} overdue={invoice.overdue} />
+              <StatusBadge {...invoice} carried={invoice.carriedToInvoiceId !== null} />
             </div>
             {invoice.dueDate && (
               <dl>
@@ -126,6 +149,7 @@ function InvoiceDetail() {
           <InvoiceActions
             invoice={invoice}
             busy={loading}
+            onPay={() => setDialog("pay")}
             onIssue={() => {
               if (window.confirm("Phát hành rồi thì hóa đơn bị khóa. Tiếp tục?")) apply(() => issueInvoice(id));
             }}
@@ -144,6 +168,27 @@ function InvoiceDetail() {
       </div>
 
       {/* Hộp thoại */}
+      {dialog === "pay" && (
+        <PaymentForm
+          remaining={invoice.remaining}
+          onClose={() => setDialog(null)}
+          onSubmit={async (input) => {
+            setInvoice(await addPayment(id, input));
+            setDialog(null);
+          }}
+        />
+      )}
+      {voiding && (
+        <VoidForm
+          title="Hủy lần thu"
+          description={`Lần thu ${formatMoney(voiding.amount)} được giữ trong lịch sử nhưng không còn tính là đã trả.`}
+          onClose={() => setVoiding(null)}
+          onSubmit={async (reason) => {
+            setInvoice(await voidPayment(id, voiding.id, reason));
+            setVoiding(null);
+          }}
+        />
+      )}
       {dialog === "adjust" && (
         <AdjustmentForm
           onClose={() => setDialog(null)}
@@ -155,6 +200,8 @@ function InvoiceDetail() {
       )}
       {dialog === "void" && (
         <VoidForm
+          title="Hủy hóa đơn"
+          description="Hóa đơn được giữ làm lịch sử, link của khách sẽ báo đã hủy. Sau đó bạn sửa số và lập hóa đơn mới."
           onClose={() => setDialog(null)}
           onSubmit={async (reason) => {
             setInvoice(await voidInvoice(id, reason));

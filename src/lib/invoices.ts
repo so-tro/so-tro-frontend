@@ -15,6 +15,11 @@ export type InvoiceSummary = {
   overdue: boolean;
   /** Nháp lệch với số liệu hiện tại. */
   outdated: boolean;
+  paidAmount: number;
+  /** Còn phải trả, âm là khách trả dư. */
+  remaining: number;
+  /** Số còn lại đã chuyển sang hóa đơn kỳ sau. */
+  carried: boolean;
 };
 
 export type InvoiceList = {
@@ -32,7 +37,7 @@ export type InvoiceList = {
 
 export type InvoiceLine = {
   id: string;
-  kind: "Rent" | "Electricity" | "Water" | "Service" | "Adjustment";
+  kind: "Rent" | "Electricity" | "Water" | "Service" | "Adjustment" | "CarryOver";
   name: string;
   quantity: number;
   unit: string;
@@ -50,6 +55,40 @@ export type PaymentInfo = {
   qrImageUrl: string;
 };
 
+export type PaymentMethod = "Cash" | "BankTransfer";
+
+export const paymentMethodLabels: Record<PaymentMethod, string> = {
+  Cash: "Tiền mặt",
+  BankTransfer: "Chuyển khoản",
+};
+
+export type PaymentRecord = {
+  id: string;
+  amount: number;
+  method: PaymentMethod;
+  paidOn: string;
+  note: string | null;
+  /** Đã hủy, không tính vào số đã thu. */
+  voided: boolean;
+  voidReason: string | null;
+};
+
+export type PaymentInput = Pick<PaymentRecord, "amount" | "method" | "paidOn" | "note">;
+
+export type Debt = {
+  /** Hóa đơn nên thu trước. */
+  invoiceId: string;
+  roomCode: string;
+  tenantName: string;
+  amount: number;
+  period: string;
+  /** Hạn của khoản nợ lâu nhất. */
+  sinceDueDate: string;
+  daysOverdue: number;
+};
+
+export type DebtList = { total: number; debts: Debt[] };
+
 export type Invoice = {
   id: string;
   period: string;
@@ -66,6 +105,11 @@ export type Invoice = {
   voidReason: string | null;
   payment: PaymentInfo | null;
   lines: InvoiceLine[];
+  paidAmount: number;
+  remaining: number;
+  carriedToInvoiceId: string | null;
+  carriedToPeriod: string | null;
+  payments: PaymentRecord[];
 };
 
 export type PublicInvoice = {
@@ -79,6 +123,9 @@ export type PublicInvoice = {
   total: number;
   payment: PaymentInfo | null;
   lines: InvoiceLine[];
+  paidAmount: number;
+  remaining: number;
+  carriedToPeriod: string | null;
 };
 
 // ---- Theo nhà và kỳ (`month` dạng yyyy-mm) ----
@@ -108,6 +155,16 @@ export const removeAdjustment = (id: string, lineId: string) =>
   api<Invoice>(`/invoices/${id}/adjustments/${lineId}`, { method: "DELETE", auth: true });
 
 export const deleteInvoice = (id: string) => api(`/invoices/${id}`, { method: "DELETE", auth: true });
+
+// ---- Thu tiền và công nợ ----
+
+export const addPayment = (id: string, input: PaymentInput) =>
+  api<Invoice>(`/invoices/${id}/payments`, { body: input, auth: true });
+
+export const voidPayment = (id: string, paymentId: string, reason: string) =>
+  api<Invoice>(`/invoices/${id}/payments/${paymentId}/void`, { body: { reason }, auth: true });
+
+export const listDebts = (propertyId: string) => api<DebtList>(`/properties/${propertyId}/debts`, { auth: true });
 
 // ---- Người thuê xem ----
 

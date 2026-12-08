@@ -3,12 +3,11 @@
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { InvoiceLines } from "@/components/invoices/InvoiceLines";
-import { PaymentQr } from "@/components/invoices/PaymentQr";
+import { AmountDue } from "@/components/invoices/AmountDue";
 import { Notice } from "@/components/ui/form";
 import { Button, Card, LoadError } from "@/components/ui/layout";
 import { formatMonth } from "@/components/ui/MonthPicker";
 import { toApiError, type ApiError } from "@/lib/api";
-import { formatDate, formatMoney } from "@/lib/format";
 import { getPublicInvoice, type PublicInvoice } from "@/lib/invoices";
 
 /** Trang người thuê mở từ link, không cần đăng nhập. */
@@ -67,15 +66,11 @@ function PublicInvoiceView() {
           ) : (
             <>
               {/* Số tiền và QR */}
-              <Card title="Số tiền cần thanh toán">
-                <div className="text-3xl font-bold">{formatMoney(invoice.total)}</div>
-                <div className="text-sm text-muted">Hạn {formatDate(invoice.dueDate)}</div>
-                {invoice.payment && <PaymentQr payment={invoice.payment} />}
-              </Card>
+              <AmountDue invoice={invoice} />
 
               {/* Các khoản */}
               <Card title="Chi tiết">
-                <InvoiceLines lines={invoice.lines} total={invoice.total} />
+                <InvoiceLines lines={invoice.lines} total={invoice.total} paid={invoice.paidAmount} />
               </Card>
 
               <Button className="print:hidden" onClick={() => window.print()}>

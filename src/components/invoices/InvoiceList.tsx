@@ -26,7 +26,11 @@ export function InvoiceList({ invoices }: { invoices: InvoiceSummary[] }) {
           </span>
           <span className="shrink-0 text-right">
             <span className="block text-[15px] font-bold">{formatMoney(invoice.total)}</span>
-            <StatusBadge status={invoice.status} overdue={invoice.overdue} />
+            {/* Thu dở thì ghi thêm số còn thiếu */}
+            {!invoice.carried && invoice.paidAmount > 0 && invoice.remaining > 0 && (
+              <span className="block text-[13px] text-muted">Còn {formatMoney(invoice.remaining)}</span>
+            )}
+            <StatusBadge {...invoice} />
           </span>
         </Link>
       ))}

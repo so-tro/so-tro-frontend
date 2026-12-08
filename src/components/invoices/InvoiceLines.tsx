@@ -1,3 +1,4 @@
+import { InfoRow } from "@/components/ui/layout";
 import { formatMoney } from "@/lib/format";
 import type { InvoiceLine } from "@/lib/invoices";
 import { describeBillLine } from "@/lib/readings";
@@ -13,10 +14,13 @@ function describe(line: InvoiceLine) {
 export function InvoiceLines({
   lines,
   total,
+  paid = 0,
   onRemove,
 }: {
   lines: InvoiceLine[];
   total: number;
+  /** Số đã thu, lớn hơn 0 thì hiện thêm dòng còn lại. */
+  paid?: number;
   /** Có thì hiện nút bỏ trên các khoản thêm tay. */
   onRemove?: (line: InvoiceLine) => void;
 }) {
@@ -45,6 +49,12 @@ export function InvoiceLines({
         <span>Tổng cộng</span>
         <span>{formatMoney(total)}</span>
       </div>
+      {paid > 0 && (
+        <dl className="mt-2">
+          <InfoRow label="Đã thu" value={formatMoney(paid)} />
+          <InfoRow label={total >= paid ? "Còn lại" : "Trả dư"} value={formatMoney(Math.abs(total - paid))} />
+        </dl>
+      )}
     </div>
   );
 }
