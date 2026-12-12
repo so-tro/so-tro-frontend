@@ -8,15 +8,18 @@ import { BottomNav } from "./BottomNav";
 import { MobileHeader } from "./MobileHeader";
 import { Sidebar } from "./Sidebar";
 
-/** Khung của các trang cần đăng nhập. Chưa đăng nhập thì chuyển về /login. */
-export function AppShell({ children }: { children: React.ReactNode }) {
+/**
+ * Khung của các trang cần đăng nhập. Chưa đăng nhập thì chuyển đi `guestHref`
+ * (mặc định /login; trang chủ đưa khách sang trang giới thiệu).
+ */
+export function AppShell({ children, guestHref = "/login" }: { children: React.ReactNode; guestHref?: string }) {
   const router = useRouter();
   const { user } = useAuth();
 
   // ---- Chặn khách chưa đăng nhập ----
   useEffect(() => {
-    if (user === null) router.replace("/login");
-  }, [user, router]);
+    if (user === null) router.replace(guestHref);
+  }, [user, router, guestHref]);
 
   if (!user) return null;
 

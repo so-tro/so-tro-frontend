@@ -18,7 +18,7 @@ import type { Property } from "@/lib/properties";
 
 export default function HomePage() {
   return (
-    <AppShell>
+    <AppShell guestHref="/gioi-thieu">
       <CurrentProperty emptyHint="xem tổng quan">
         {(property) => <Overview key={property.id} property={property} />}
       </CurrentProperty>

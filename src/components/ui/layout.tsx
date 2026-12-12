@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Notice } from "./form";
 
 // ---- Khung trang ----
@@ -114,7 +115,32 @@ const variants = {
   soft: "bg-primary-soft text-primary-ink",
   outline: "border border-line bg-surface",
   danger: "bg-danger-soft text-danger",
+  // Hai kiểu dưới dùng trên nền xanh đậm (dải quảng cáo), không đổi theo giao diện tối.
+  white: "bg-white text-[#1D4ED8]",
+  glass: "border border-white/40 bg-white/10 text-white",
 };
+
+const sizes = {
+  md: "px-4 py-2.5 text-sm",
+  lg: "px-6 py-3.5 text-[15px]",
+};
+
+const buttonBase = "rounded-xl font-semibold";
+
+/** Link chuyển trang có hình dạng nút bấm. */
+export function LinkButton({
+  variant = "outline",
+  size = "md",
+  className = "",
+  ...props
+}: React.ComponentProps<typeof Link> & { variant?: keyof typeof variants; size?: keyof typeof sizes }) {
+  return (
+    <Link
+      {...props}
+      className={`inline-block text-center ${buttonBase} ${sizes[size]} ${variants[variant]} ${className}`}
+    />
+  );
+}
 
 /** Nút bấm thường (nút gửi form dùng SubmitButton). */
 export function Button({
@@ -126,7 +152,7 @@ export function Button({
     <button
       type="button"
       {...props}
-      className={`rounded-xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`${buttonBase} ${sizes.md} disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
     />
   );
 }
