@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { ReadingForm } from "@/components/readings/ReadingForm";
 import { EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
@@ -13,9 +12,7 @@ import { getReadings, type ReadingSheet } from "@/lib/readings";
 
 export default function ReadingsPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="chốt số">{(property) => <PropertyReadings property={property} />}</CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="chốt số">{(property) => <PropertyReadings property={property} />}</CurrentProperty>
   );
 }
 

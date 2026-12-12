@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { PropertyCard } from "@/components/properties/PropertyCard";
 import { useProperties } from "@/components/properties/PropertyContext";
 import { PropertyForm } from "@/components/properties/PropertyForm";
@@ -12,9 +11,7 @@ import type { Property } from "@/lib/properties";
 
 export default function PropertiesPage() {
   return (
-    <AppShell>
-      <Properties />
-    </AppShell>
+    <Properties />
   );
 }
 

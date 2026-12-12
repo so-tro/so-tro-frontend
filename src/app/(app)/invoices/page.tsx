@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { InvoiceList } from "@/components/invoices/InvoiceList";
 import { PublishDialog } from "@/components/invoices/PublishDialog";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { Notice } from "@/components/ui/form";
 import { Button, EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
@@ -17,16 +16,14 @@ import type { Property } from "@/lib/properties";
 
 export default function InvoicesPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="lập hóa đơn">
-        {(property) => (
-          // useSearchParams cần Suspense khi build.
-          <Suspense>
-            <PropertyInvoices property={property} />
-          </Suspense>
-        )}
-      </CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="lập hóa đơn">
+      {(property) => (
+        // useSearchParams cần Suspense khi build.
+        <Suspense>
+          <PropertyInvoices property={property} />
+        </Suspense>
+      )}
+    </CurrentProperty>
   );
 }
 

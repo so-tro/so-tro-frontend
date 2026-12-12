@@ -11,7 +11,6 @@ import { PaymentHistory } from "@/components/invoices/PaymentHistory";
 import { PaymentQr } from "@/components/invoices/PaymentQr";
 import { StatusBadge } from "@/components/invoices/StatusBadge";
 import { VoidForm } from "@/components/invoices/VoidForm";
-import { AppShell } from "@/components/layout/AppShell";
 import { Notice } from "@/components/ui/form";
 import { Card, InfoRow, LinkButton, LoadError, PageHeader } from "@/components/ui/layout";
 import { formatMonth } from "@/components/ui/MonthPicker";
@@ -33,12 +32,10 @@ import {
 
 export default function InvoiceDetailPage() {
   return (
-    <AppShell>
-      {/* useParams cần Suspense */}
-      <Suspense>
-        <InvoiceDetail />
-      </Suspense>
-    </AppShell>
+    // useParams cần Suspense.
+    <Suspense>
+      <InvoiceDetail />
+    </Suspense>
   );
 }
 

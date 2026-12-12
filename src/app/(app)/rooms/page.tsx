@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { useProperties } from "@/components/properties/PropertyContext";
 import { BulkRoomForm } from "@/components/rooms/BulkRoomForm";
@@ -18,9 +17,7 @@ import type { Property } from "@/lib/properties";
 
 export default function RoomsPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="tạo phòng">{(property) => <RoomBoard property={property} />}</CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="tạo phòng">{(property) => <RoomBoard property={property} />}</CurrentProperty>
   );
 }
 

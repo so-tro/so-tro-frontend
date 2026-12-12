@@ -1,6 +1,5 @@
 "use client";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { LinkList } from "@/components/layout/LinkList";
 import { LogoutButton } from "@/components/layout/LogoutButton";
 import { Card, PageHeader } from "@/components/ui/layout";
@@ -16,12 +15,12 @@ const links = [
 
 export default function MorePage() {
   return (
-    <AppShell>
+    <>
       <PageHeader title="Thêm" subtitle="Các mục khác của Sổ Trọ." />
       <Card title="Quản lý">
         <LinkList links={links} />
       </Card>
       <LogoutButton />
-    </AppShell>
+    </>
   );
 }

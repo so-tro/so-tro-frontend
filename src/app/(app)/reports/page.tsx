@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { MonthSummary } from "@/components/reports/MonthSummary";
 import { MonthTable } from "@/components/reports/MonthTable";
@@ -14,9 +13,7 @@ import type { Property } from "@/lib/properties";
 
 export default function ReportsPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="xem báo cáo">{(property) => <PropertyReport property={property} />}</CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="xem báo cáo">{(property) => <PropertyReport property={property} />}</CurrentProperty>
   );
 }
 

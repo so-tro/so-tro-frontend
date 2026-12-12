@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { DebtList } from "@/components/invoices/DebtList";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { EmptyState, LoadError, PageHeader, StatCard } from "@/components/ui/layout";
 import { toApiError, type ApiError } from "@/lib/api";
@@ -12,11 +11,9 @@ import type { Property } from "@/lib/properties";
 
 export default function DebtsPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="xem công nợ">
-        {(property) => <PropertyDebts key={property.id} property={property} />}
-      </CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="xem công nợ">
+      {(property) => <PropertyDebts key={property.id} property={property} />}
+    </CurrentProperty>
   );
 }
 

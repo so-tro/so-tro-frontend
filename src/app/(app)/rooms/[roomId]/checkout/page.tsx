@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { InvoiceLines } from "@/components/invoices/InvoiceLines";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { useProperties } from "@/components/properties/PropertyContext";
 import { evaluate, kindsOf, meterKey, meterOf, toDrafts, toInput, type Drafts } from "@/components/readings/draft";
@@ -23,16 +22,14 @@ import { checkout, previewCheckout, type CheckoutInput, type CheckoutResult, typ
 
 export default function CheckoutPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="trả phòng">
-        {(property) => (
-          // useParams cần Suspense.
-          <Suspense>
-            <FindRoom property={property} />
-          </Suspense>
-        )}
-      </CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="trả phòng">
+      {(property) => (
+        // useParams cần Suspense.
+        <Suspense>
+          <FindRoom property={property} />
+        </Suspense>
+      )}
+    </CurrentProperty>
   );
 }
 

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DebtList } from "@/components/invoices/DebtList";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { MonthSummary } from "@/components/reports/MonthSummary";
 import { MonthTasks } from "@/components/reports/MonthTasks";
@@ -18,11 +17,9 @@ import type { Property } from "@/lib/properties";
 
 export default function HomePage() {
   return (
-    <AppShell guestHref="/gioi-thieu">
-      <CurrentProperty emptyHint="xem tổng quan">
-        {(property) => <Overview key={property.id} property={property} />}
-      </CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="xem tổng quan">
+      {(property) => <Overview key={property.id} property={property} />}
+    </CurrentProperty>
   );
 }
 
