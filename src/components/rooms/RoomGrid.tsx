@@ -4,10 +4,13 @@ import type { Room } from "@/lib/rooms";
 export function RoomGrid({
   rooms,
   selectedId,
+  owing,
   onSelect,
 }: {
   rooms: Room[];
   selectedId?: string | null;
+  /** Số các phòng còn nợ, được tô màu cảnh báo. */
+  owing?: Set<string>;
   onSelect: (room: Room) => void;
 }) {
   // API đã xếp theo tầng rồi số phòng.
@@ -31,7 +34,7 @@ export function RoomGrid({
                   onClick={() => onSelect(room)}
                   aria-pressed={room.id === selectedId}
                   className={`flex min-w-0 flex-col rounded-xl border-2 px-1.5 py-2 text-left sm:px-2.5 ${
-                    room.tenancy ? "bg-ok-soft text-ok" : "text-muted"
+                    owing?.has(room.code) ? "bg-warn-soft text-warn" : room.tenancy ? "bg-ok-soft text-ok" : "text-muted"
                   } ${
                     room.id === selectedId
                       ? "border-primary"
@@ -41,7 +44,7 @@ export function RoomGrid({
                   }`}
                 >
                   <span className="max-w-full truncate text-base font-bold">{room.code}</span>
-                  <span className="whitespace-nowrap text-[11px] sm:text-xs">{room.tenancy ? "Đang thuê" : "Trống"}</span>
+                  <span className="whitespace-nowrap text-[11px] sm:text-xs">{owing?.has(room.code) ? "Còn nợ" : room.tenancy ? "Đang thuê" : "Trống"}</span>
                 </button>
               ))}
           </div>

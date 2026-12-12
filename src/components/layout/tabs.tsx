@@ -51,6 +51,7 @@ export const tabs: Tab[] = [
   },
   {
     label: "Báo cáo",
+    href: "/reports",
     icon: <path d="M4 20V10 M10 20V4 M16 20v-8 M22 20H2" />,
   },
   {
@@ -79,7 +80,7 @@ export const mobileTabs: Tab[] = [
   {
     label: "Thêm",
     href: "/more",
-    also: ["/rooms", "/properties", "/pricing", "/settings"],
+    also: ["/rooms", "/reports", "/properties", "/pricing", "/settings"],
     icon: <path d="M4 6h16 M4 12h16 M4 18h16" />,
   },
 ];

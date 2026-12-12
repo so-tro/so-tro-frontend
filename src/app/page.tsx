@@ -1,60 +1,97 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { DebtList } from "@/components/invoices/DebtList";
 import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
+import { MonthSummary } from "@/components/reports/MonthSummary";
+import { MonthTasks } from "@/components/reports/MonthTasks";
+import { useReport } from "@/components/reports/useReport";
 import { RoomGrid } from "@/components/rooms/RoomGrid";
 import { useRooms } from "@/components/rooms/useRooms";
-import { Card, EmptyState, LoadError, PageHeader, StatCard } from "@/components/ui/layout";
-import { formatMoney } from "@/lib/format";
+import { Card, EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
+import { MonthPicker, thisMonth } from "@/components/ui/MonthPicker";
+import { listInvoices, type InvoiceList } from "@/lib/invoices";
 import type { Property } from "@/lib/properties";
 
 export default function HomePage() {
   return (
     <AppShell>
-      <CurrentProperty emptyHint="xem tổng quan">{(property) => <Overview property={property} />}</CurrentProperty>
+      <CurrentProperty emptyHint="xem tổng quan">
+        {(property) => <Overview key={property.id} property={property} />}
+      </CurrentProperty>
     </AppShell>
   );
 }
 
-/** Số liệu phòng và sơ đồ phòng của một nhà. Số tiền thu, nợ sẽ thêm khi có hóa đơn. */
+/** Tiền thu, việc cần làm, phòng còn nợ và sơ đồ phòng của một nhà. */
 function Overview({ property }: { property: Property }) {
   const router = useRouter();
-  const { rooms, error, reload } = useRooms(property.id);
 
-  // ---- Số liệu ----
-  const tenancies = rooms?.flatMap((room) => room.tenancy ?? []) ?? [];
-  const rent = tenancies.reduce((sum, tenancy) => sum + tenancy.rentAmount, 0);
-  const people = tenancies.reduce((sum, tenancy) => sum + tenancy.occupants, 0);
+  // ---- State và dữ liệu ----
+  const [month, setMonth] = useState(thisMonth());
+  const { data, error, reload } = useReport(property.id, month);
+  const { rooms } = useRooms(property.id);
+  const [invoices, setInvoices] = useState<InvoiceList | null>(null);
+
+  useEffect(() => {
+    // Lỗi thì bỏ qua khung việc cần làm; lỗi chính đã hiện từ báo cáo.
+    listInvoices(property.id, month).then(setInvoices, () => setInvoices(null));
+  }, [property.id, month]);
+
+  const current = data?.report.months.at(-1);
+  const owingRooms = new Set(data?.debts.debts.map((debt) => debt.roomCode));
+  const tenants = rooms?.filter((room) => room.tenancy).length ?? 0;
 
   return (
     <>
-      <PageHeader title="Tổng quan" subtitle={property.name} />
+      {/* Tiêu đề và chọn kỳ */}
+      <PageHeader
+        title="Tổng quan"
+        subtitle={rooms ? `${property.name} · ${tenants} / ${rooms.length} phòng đang thuê` : property.name}
+      >
+        <MonthPicker value={month} onChange={setMonth} />
+      </PageHeader>
 
       {error ? (
         <LoadError message={error.message} onRetry={reload} />
-      ) : rooms === null ? (
+      ) : !data || !current ? (
         <p className="text-sm text-muted">Đang tải…</p>
       ) : (
         <>
-          {/* Các ô số liệu */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
-            <StatCard label="Phòng đang thuê" value={`${tenancies.length} / ${rooms.length}`} />
-            <StatCard label="Phòng trống" value={rooms.length - tenancies.length} />
-            <StatCard label="Số người đang ở" value={people} />
-            <StatCard label="Tiền phòng mỗi tháng" value={formatMoney(rent)} note="Chưa gồm điện, nước, dịch vụ" />
-          </div>
+          <MonthSummary month={current} />
 
-          {/* Sơ đồ phòng */}
-          {rooms.length === 0 ? (
-            <EmptyState>Nhà này chưa có phòng. Vào “Phòng và khách” để tạo.</EmptyState>
-          ) : (
-            <Card title="Sơ đồ phòng">
-              <RoomGrid rooms={rooms} onSelect={() => router.push("/rooms")} />
+          <div className="grid items-start gap-5 lg:grid-cols-2">
+            {/* Phòng còn nợ, nợ lớn trước */}
+            <Card title="Phòng còn nợ">
+              {data.debts.debts.length === 0 ? (
+                <p className="text-sm text-muted">Không phòng nào còn nợ.</p>
+              ) : (
+                <>
+                  <DebtList debts={data.debts.debts.slice(0, 5)} />
+                  <Link href="/debts" className="text-sm font-semibold text-primary-ink">
+                    Xem tất cả công nợ
+                  </Link>
+                </>
+              )}
             </Card>
-          )}
+
+            {invoices?.period === `${month}-01` && <MonthTasks month={month} data={invoices} />}
+          </div>
         </>
       )}
+
+      {/* Sơ đồ phòng */}
+      {rooms &&
+        (rooms.length === 0 ? (
+          <EmptyState>Nhà này chưa có phòng. Vào “Phòng và khách” để tạo.</EmptyState>
+        ) : (
+          <Card title="Sơ đồ phòng">
+            <RoomGrid rooms={rooms} owing={owingRooms} onSelect={() => router.push("/rooms")} />
+          </Card>
+        ))}
     </>
   );
 }
