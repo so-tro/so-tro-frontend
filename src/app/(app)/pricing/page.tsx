@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { PricingForm } from "@/components/pricing/PricingForm";
+import { PricingSkeleton } from "@/components/pricing/PricingSkeleton";
 import { ServiceFeeSection } from "@/components/pricing/ServiceFeeSection";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { LoadError, PageHeader } from "@/components/ui/layout";
@@ -13,11 +13,9 @@ import type { Property } from "@/lib/properties";
 
 export default function PricingPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="cấu hình giá">
-        {(property) => <PropertyPricing property={property} />}
-      </CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="cấu hình giá">
+      {(property) => <PropertyPricing property={property} />}
+    </CurrentProperty>
   );
 }
 
@@ -53,7 +51,7 @@ function PropertyPricing({ property }: { property: Property }) {
         {loadError ? (
           <LoadError message={loadError.message} onRetry={load} />
         ) : (
-          <p className="text-sm text-muted">Đang tải…</p>
+          <PricingSkeleton />
         )}
       </>
     );

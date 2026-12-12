@@ -2,19 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { PropertyCard } from "@/components/properties/PropertyCard";
 import { useProperties } from "@/components/properties/PropertyContext";
 import { PropertyForm } from "@/components/properties/PropertyForm";
+import { PropertyListSkeleton } from "@/components/properties/PropertyListSkeleton";
 import { Notice } from "@/components/ui/form";
 import { Button, EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
 import type { Property } from "@/lib/properties";
 
 export default function PropertiesPage() {
   return (
-    <AppShell>
-      <Properties />
-    </AppShell>
+    <Properties />
   );
 }
 
@@ -62,7 +60,7 @@ function Properties() {
       {error ? (
         <LoadError message={error.message} onRetry={reload} />
       ) : properties === null ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <PropertyListSkeleton />
       ) : properties.length === 0 ? (
         <EmptyState>Chưa có nhà trọ nào. Bấm “Thêm nhà trọ” để tạo nhà đầu tiên.</EmptyState>
       ) : (

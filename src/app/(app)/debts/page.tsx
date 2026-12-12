@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { DebtList } from "@/components/invoices/DebtList";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { EmptyState, LoadError, PageHeader, StatCard } from "@/components/ui/layout";
+import { ListSkeleton, LoadingRegion, StatCardsSkeleton } from "@/components/ui/Skeleton";
 import { toApiError, type ApiError } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import { listDebts, type DebtList as Data } from "@/lib/invoices";
@@ -12,11 +12,9 @@ import type { Property } from "@/lib/properties";
 
 export default function DebtsPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="xem công nợ">
-        {(property) => <PropertyDebts key={property.id} property={property} />}
-      </CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="xem công nợ">
+      {(property) => <PropertyDebts key={property.id} property={property} />}
+    </CurrentProperty>
   );
 }
 
@@ -54,7 +52,10 @@ function PropertyDebts({ property }: { property: Property }) {
       {loadError ? (
         <LoadError message={loadError.message} onRetry={load} />
       ) : !data ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <LoadingRegion>
+          <StatCardsSkeleton className="grid-cols-3" />
+          <ListSkeleton />
+        </LoadingRegion>
       ) : data.debts.length === 0 ? (
         <EmptyState>Không phòng nào còn nợ.</EmptyState>
       ) : (

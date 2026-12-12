@@ -1,26 +1,31 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { PropertyProvider } from "@/components/properties/PropertyContext";
 import { useAuth } from "@/lib/auth";
+import { AppShellSkeleton } from "./AppShellSkeleton";
 import { BottomNav } from "./BottomNav";
 import { MobileHeader } from "./MobileHeader";
 import { Sidebar } from "./Sidebar";
 
 /**
- * Khung của các trang cần đăng nhập. Chưa đăng nhập thì chuyển đi `guestHref`
- * (mặc định /login; trang chủ đưa khách sang trang giới thiệu).
+ * Khung của các trang cần đăng nhập, đặt trong layout của nhóm (app) để giữ nguyên khi chuyển trang.
+ * Chưa đăng nhập thì chuyển đi: trang chủ đưa khách sang trang giới thiệu, các trang khác sang /login.
  */
-export function AppShell({ children, guestHref = "/login" }: { children: React.ReactNode; guestHref?: string }) {
+export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { user } = useAuth();
+  const guestHref = pathname === "/" ? "/gioi-thieu" : "/login";
 
   // ---- Chặn khách chưa đăng nhập ----
   useEffect(() => {
     if (user === null) router.replace(guestHref);
   }, [user, router, guestHref]);
 
+  // Đang kiểm tra phiên thì hiện khung giữ chỗ; khách chưa đăng nhập đang được chuyển đi nên để trống.
+  if (user === undefined) return <AppShellSkeleton />;
   if (!user) return null;
 
   return (

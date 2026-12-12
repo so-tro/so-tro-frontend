@@ -1,6 +1,5 @@
 "use client";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { LinkList } from "@/components/layout/LinkList";
 import { LogoutButton } from "@/components/layout/LogoutButton";
 import { BankAccountSection } from "@/components/settings/BankAccountSection";
@@ -15,7 +14,7 @@ const links = [
 
 export default function SettingsPage() {
   return (
-    <AppShell>
+    <>
       <PageHeader title="Cài đặt" subtitle="Hồ sơ, nhà trọ và tài khoản nhận tiền." />
 
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
@@ -37,6 +36,6 @@ export default function SettingsPage() {
           </Card>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

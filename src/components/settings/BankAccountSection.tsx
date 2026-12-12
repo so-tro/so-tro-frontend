@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, ListRow, LoadError } from "@/components/ui/layout";
+import { ListRowsSkeleton } from "@/components/ui/Skeleton";
 import { toApiError, type ApiError } from "@/lib/api";
 import { listBankAccounts, type BankAccount } from "@/lib/bankAccounts";
 import { BankAccountForm } from "./BankAccountForm";
@@ -43,6 +44,7 @@ export function BankAccountSection() {
       {loadError && <LoadError message={loadError.message} onRetry={load} />}
 
       {/* Danh sách tài khoản */}
+      {!accounts && !loadError && <ListRowsSkeleton />}
       {accounts?.length === 0 && <p className="text-sm text-muted">Chưa có tài khoản nào.</p>}
       {accounts?.map((account) => (
         <ListRow

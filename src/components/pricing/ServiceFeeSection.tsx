@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, ListRow, LoadError } from "@/components/ui/layout";
+import { ListRowsSkeleton } from "@/components/ui/Skeleton";
 import { toApiError, type ApiError } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import { feeTypeLabels, listServiceFees, type ServiceFee } from "@/lib/pricing";
@@ -44,6 +45,7 @@ export function ServiceFeeSection({ propertyId }: { propertyId: string }) {
       {loadError && <LoadError message={loadError.message} onRetry={load} />}
 
       {/* Danh sách khoản phí */}
+      {!fees && !loadError && <ListRowsSkeleton />}
       {fees?.length === 0 && <p className="text-sm text-muted">Chưa có khoản phí nào.</p>}
       {fees?.map((fee) => (
         <ListRow

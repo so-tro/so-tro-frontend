@@ -6,12 +6,12 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { AdjustmentForm } from "@/components/invoices/AdjustmentForm";
 import { InvoiceActions } from "@/components/invoices/InvoiceActions";
 import { InvoiceLines } from "@/components/invoices/InvoiceLines";
+import { InvoiceDetailSkeleton } from "@/components/invoices/InvoiceSkeleton";
 import { PaymentForm } from "@/components/invoices/PaymentForm";
 import { PaymentHistory } from "@/components/invoices/PaymentHistory";
 import { PaymentQr } from "@/components/invoices/PaymentQr";
 import { StatusBadge } from "@/components/invoices/StatusBadge";
 import { VoidForm } from "@/components/invoices/VoidForm";
-import { AppShell } from "@/components/layout/AppShell";
 import { Notice } from "@/components/ui/form";
 import { Card, InfoRow, LinkButton, LoadError, PageHeader } from "@/components/ui/layout";
 import { formatMonth } from "@/components/ui/MonthPicker";
@@ -33,12 +33,10 @@ import {
 
 export default function InvoiceDetailPage() {
   return (
-    <AppShell>
-      {/* useParams cần Suspense */}
-      <Suspense>
-        <InvoiceDetail />
-      </Suspense>
-    </AppShell>
+    // useParams cần Suspense.
+    <Suspense>
+      <InvoiceDetail />
+    </Suspense>
   );
 }
 
@@ -72,7 +70,7 @@ function InvoiceDetail() {
   }, [load]);
 
   if (loadError) return <LoadError message={loadError.message} onRetry={load} />;
-  if (!invoice) return <p className="text-sm text-muted">Đang tải…</p>;
+  if (!invoice) return <InvoiceDetailSkeleton />;
 
   const month = invoice.period.slice(0, 7);
   const draft = invoice.status === "Draft";

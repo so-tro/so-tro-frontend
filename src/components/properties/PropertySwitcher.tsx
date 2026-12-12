@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useProperties } from "./PropertyContext";
 
 /** Ô "Nhà trọ đang xem" ở sidebar và thanh trên của điện thoại. */
 export function PropertySwitcher() {
-  const { properties, current, select } = useProperties();
+  const { properties, error, current, select } = useProperties();
 
-  if (!properties) return null;
+  // Đang tải thì giữ chỗ để ô không nhảy ra sau; tải lỗi thì để trang báo lỗi.
+  if (!properties) return error ? null : <Skeleton className="h-[76px] rounded-xl" />;
 
   // Chưa có nhà nào: dẫn đến trang thêm nhà.
   if (!current)

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { InvoiceLines } from "@/components/invoices/InvoiceLines";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { useProperties } from "@/components/properties/PropertyContext";
 import { evaluate, kindsOf, meterKey, meterOf, toDrafts, toInput, type Drafts } from "@/components/readings/draft";
@@ -14,6 +13,7 @@ import { useRooms } from "@/components/rooms/useRooms";
 import { Field, Notice } from "@/components/ui/form";
 import { Button, Card, EmptyState, LinkButton, LoadError, PageHeader } from "@/components/ui/layout";
 import { formatMonth } from "@/components/ui/MonthPicker";
+import { FieldsSkeleton, PageSkeleton } from "@/components/ui/Skeleton";
 import { useSubmit } from "@/components/ui/useSubmit";
 import { toApiError, type ApiError } from "@/lib/api";
 import { formatDate, today } from "@/lib/format";
@@ -23,16 +23,14 @@ import { checkout, previewCheckout, type CheckoutInput, type CheckoutResult, typ
 
 export default function CheckoutPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="trả phòng">
-        {(property) => (
-          // useParams cần Suspense.
-          <Suspense>
-            <FindRoom property={property} />
-          </Suspense>
-        )}
-      </CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="trả phòng">
+      {(property) => (
+        // useParams cần Suspense.
+        <Suspense>
+          <FindRoom property={property} />
+        </Suspense>
+      )}
+    </CurrentProperty>
   );
 }
 
@@ -42,7 +40,7 @@ function FindRoom({ property }: { property: Property }) {
   const { rooms, error, reload } = useRooms(property.id);
 
   if (error) return <LoadError message={error.message} onRetry={reload} />;
-  if (!rooms) return <p className="text-sm text-muted">Đang tải…</p>;
+  if (!rooms) return <PageSkeleton />;
 
   const room = rooms.find((item) => item.id === roomId);
   return room?.tenancy ? (
@@ -153,7 +151,7 @@ function CheckoutSteps({ property, room }: { property: Property; room: Room }) {
             {loadError ? (
               <Notice tone="error">{loadError.message}</Notice>
             ) : skipInvoice ? null : !ready ? (
-              <p className="text-sm text-muted">Đang tải…</p>
+              <FieldsSkeleton />
             ) : sheet.billingNotice ? (
               <Notice tone="warn">{sheet.billingNotice}</Notice>
             ) : row ? (

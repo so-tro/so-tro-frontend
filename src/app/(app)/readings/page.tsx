@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { ReadingForm } from "@/components/readings/ReadingForm";
+import { ReadingSkeleton } from "@/components/readings/ReadingSkeleton";
 import { EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
 import { MonthPicker, thisMonth } from "@/components/ui/MonthPicker";
 import { toApiError, type ApiError } from "@/lib/api";
@@ -13,9 +13,7 @@ import { getReadings, type ReadingSheet } from "@/lib/readings";
 
 export default function ReadingsPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="chốt số">{(property) => <PropertyReadings property={property} />}</CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="chốt số">{(property) => <PropertyReadings property={property} />}</CurrentProperty>
   );
 }
 
@@ -83,7 +81,7 @@ function PropertyReadings({ property }: { property: Property }) {
       {loadError ? (
         <LoadError message={loadError.message} onRetry={load} />
       ) : !ready ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <ReadingSkeleton />
       ) : (
         <EmptyState>
           Không có phòng nào thuê trong kỳ này.{" "}

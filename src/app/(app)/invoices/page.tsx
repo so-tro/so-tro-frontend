@@ -5,11 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { InvoiceList } from "@/components/invoices/InvoiceList";
 import { PublishDialog } from "@/components/invoices/PublishDialog";
-import { AppShell } from "@/components/layout/AppShell";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { Notice } from "@/components/ui/form";
 import { Button, EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
 import { formatMonth, MonthPicker, thisMonth } from "@/components/ui/MonthPicker";
+import { ListSkeleton, LoadingRegion } from "@/components/ui/Skeleton";
 import { useSubmit } from "@/components/ui/useSubmit";
 import { toApiError, type ApiError } from "@/lib/api";
 import { generateInvoices, issueAllInvoices, listInvoices, type InvoiceList as Data } from "@/lib/invoices";
@@ -17,16 +17,14 @@ import type { Property } from "@/lib/properties";
 
 export default function InvoicesPage() {
   return (
-    <AppShell>
-      <CurrentProperty emptyHint="lập hóa đơn">
-        {(property) => (
-          // useSearchParams cần Suspense khi build.
-          <Suspense>
-            <PropertyInvoices property={property} />
-          </Suspense>
-        )}
-      </CurrentProperty>
-    </AppShell>
+    <CurrentProperty emptyHint="lập hóa đơn">
+      {(property) => (
+        // useSearchParams cần Suspense khi build.
+        <Suspense>
+          <PropertyInvoices property={property} />
+        </Suspense>
+      )}
+    </CurrentProperty>
   );
 }
 
@@ -107,7 +105,9 @@ function PropertyInvoices({ property }: { property: Property }) {
       {loadError ? (
         <LoadError message={loadError.message} onRetry={load} />
       ) : !ready ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <LoadingRegion>
+          <ListSkeleton />
+        </LoadingRegion>
       ) : data.invoices.length === 0 ? (
         <EmptyState>
           {data.pendingRooms > 0
