@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { InvoiceLines } from "@/components/invoices/InvoiceLines";
 import { AmountDue } from "@/components/invoices/AmountDue";
+import { PublicInvoiceSkeleton } from "@/components/invoices/InvoiceSkeleton";
 import { Notice } from "@/components/ui/form";
 import { Button, Card, LoadError } from "@/components/ui/layout";
 import { formatMonth } from "@/components/ui/MonthPicker";
@@ -49,7 +50,7 @@ function PublicInvoiceView() {
       {loadError ? (
         <LoadError message={loadError.message} onRetry={load} />
       ) : !invoice ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <PublicInvoiceSkeleton />
       ) : (
         <>
           {/* Đầu hóa đơn */}

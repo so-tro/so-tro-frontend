@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { MonthSummary } from "@/components/reports/MonthSummary";
 import { MonthTable } from "@/components/reports/MonthTable";
+import { ReportSkeleton } from "@/components/reports/ReportSkeleton";
 import { SummaryText } from "@/components/reports/SummaryText";
 import { useReport } from "@/components/reports/useReport";
 import { Card, InfoRow, LoadError, PageHeader } from "@/components/ui/layout";
@@ -34,7 +35,7 @@ function PropertyReport({ property }: { property: Property }) {
       {error ? (
         <LoadError message={error.message} onRetry={reload} />
       ) : !data || !current ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <ReportSkeleton withTable />
       ) : (
         <>
           <MonthSummary month={current} />

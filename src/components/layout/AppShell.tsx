@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { PropertyProvider } from "@/components/properties/PropertyContext";
 import { useAuth } from "@/lib/auth";
+import { AppShellSkeleton } from "./AppShellSkeleton";
 import { BottomNav } from "./BottomNav";
 import { MobileHeader } from "./MobileHeader";
 import { Sidebar } from "./Sidebar";
@@ -23,6 +24,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (user === null) router.replace(guestHref);
   }, [user, router, guestHref]);
 
+  // Đang kiểm tra phiên thì hiện khung giữ chỗ; khách chưa đăng nhập đang được chuyển đi nên để trống.
+  if (user === undefined) return <AppShellSkeleton />;
   if (!user) return null;
 
   return (

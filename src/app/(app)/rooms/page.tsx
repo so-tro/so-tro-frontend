@@ -8,6 +8,7 @@ import { BulkRoomForm } from "@/components/rooms/BulkRoomForm";
 import { RoomDetail } from "@/components/rooms/RoomDetail";
 import { RoomForm } from "@/components/rooms/RoomForm";
 import { RoomGrid } from "@/components/rooms/RoomGrid";
+import { RoomBoardSkeleton } from "@/components/rooms/RoomSkeleton";
 import { TenancyForm } from "@/components/rooms/TenancyForm";
 import { useRooms } from "@/components/rooms/useRooms";
 import { Notice } from "@/components/ui/form";
@@ -101,7 +102,7 @@ function RoomBoard({ property }: { property: Property }) {
       {error ? (
         <LoadError message={error.message} onRetry={reload} />
       ) : rooms === null ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <RoomBoardSkeleton />
       ) : rooms.length === 0 ? (
         <EmptyState>Nhà này chưa có phòng. Bấm “Thêm phòng” để tạo từng phòng hoặc cả tòa.</EmptyState>
       ) : (

@@ -9,6 +9,7 @@ import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { Notice } from "@/components/ui/form";
 import { Button, EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
 import { formatMonth, MonthPicker, thisMonth } from "@/components/ui/MonthPicker";
+import { ListSkeleton, LoadingRegion } from "@/components/ui/Skeleton";
 import { useSubmit } from "@/components/ui/useSubmit";
 import { toApiError, type ApiError } from "@/lib/api";
 import { generateInvoices, issueAllInvoices, listInvoices, type InvoiceList as Data } from "@/lib/invoices";
@@ -104,7 +105,9 @@ function PropertyInvoices({ property }: { property: Property }) {
       {loadError ? (
         <LoadError message={loadError.message} onRetry={load} />
       ) : !ready ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <LoadingRegion>
+          <ListSkeleton />
+        </LoadingRegion>
       ) : data.invoices.length === 0 ? (
         <EmptyState>
           {data.pendingRooms > 0

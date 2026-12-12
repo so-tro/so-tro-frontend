@@ -7,8 +7,10 @@ import { DebtList } from "@/components/invoices/DebtList";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { MonthSummary } from "@/components/reports/MonthSummary";
 import { MonthTasks } from "@/components/reports/MonthTasks";
+import { ReportSkeleton } from "@/components/reports/ReportSkeleton";
 import { useReport } from "@/components/reports/useReport";
 import { RoomGrid } from "@/components/rooms/RoomGrid";
+import { RoomGridSkeleton } from "@/components/rooms/RoomSkeleton";
 import { useRooms } from "@/components/rooms/useRooms";
 import { Card, EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
 import { MonthPicker, thisMonth } from "@/components/ui/MonthPicker";
@@ -30,7 +32,7 @@ function Overview({ property }: { property: Property }) {
   // ---- State và dữ liệu ----
   const [month, setMonth] = useState(thisMonth());
   const { data, error, reload } = useReport(property.id, month);
-  const { rooms } = useRooms(property.id);
+  const { rooms, error: roomsError } = useRooms(property.id);
   const [invoices, setInvoices] = useState<InvoiceList | null>(null);
 
   useEffect(() => {
@@ -55,7 +57,7 @@ function Overview({ property }: { property: Property }) {
       {error ? (
         <LoadError message={error.message} onRetry={reload} />
       ) : !data || !current ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <ReportSkeleton />
       ) : (
         <>
           <MonthSummary month={current} />
@@ -80,7 +82,12 @@ function Overview({ property }: { property: Property }) {
         </>
       )}
 
-      {/* Sơ đồ phòng */}
+      {/* Sơ đồ phòng; lỗi tải phòng thì bỏ khung này, lỗi chính đã hiện từ báo cáo */}
+      {!rooms && !roomsError && (
+        <Card title="Sơ đồ phòng">
+          <RoomGridSkeleton />
+        </Card>
+      )}
       {rooms &&
         (rooms.length === 0 ? (
           <EmptyState>Nhà này chưa có phòng. Vào “Phòng và khách” để tạo.</EmptyState>

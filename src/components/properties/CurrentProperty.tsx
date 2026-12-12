@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { EmptyState, LoadError } from "@/components/ui/layout";
+import { PageSkeleton } from "@/components/ui/Skeleton";
 import type { Property } from "@/lib/properties";
 import { useProperties } from "./PropertyContext";
 
@@ -17,7 +18,7 @@ export function CurrentProperty({
   const { properties, error, current, reload } = useProperties();
 
   if (error) return <LoadError message={error.message} onRetry={reload} />;
-  if (!properties) return <p className="text-sm text-muted">Đang tải…</p>;
+  if (!properties) return <PageSkeleton />;
   if (!current)
     return (
       <EmptyState>

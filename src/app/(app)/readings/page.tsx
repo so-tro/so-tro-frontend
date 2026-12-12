@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CurrentProperty } from "@/components/properties/CurrentProperty";
 import { ReadingForm } from "@/components/readings/ReadingForm";
+import { ReadingSkeleton } from "@/components/readings/ReadingSkeleton";
 import { EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
 import { MonthPicker, thisMonth } from "@/components/ui/MonthPicker";
 import { toApiError, type ApiError } from "@/lib/api";
@@ -80,7 +81,7 @@ function PropertyReadings({ property }: { property: Property }) {
       {loadError ? (
         <LoadError message={loadError.message} onRetry={load} />
       ) : !ready ? (
-        <p className="text-sm text-muted">Đang tải…</p>
+        <ReadingSkeleton />
       ) : (
         <EmptyState>
           Không có phòng nào thuê trong kỳ này.{" "}
