@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckIcon } from "@/components/ui/form";
+import { Logo } from "@/components/ui/Logo";
 
 const points = [
   "Chốt số điện nước và tính tiền tự động",
@@ -78,12 +79,9 @@ export function AuthShell({
       <section className="relative hidden flex-1 basis-[520px] flex-col justify-between gap-7 overflow-hidden bg-gradient-to-br from-[#1D4ED8] via-[#2563EB] to-[#3B82F6] p-[44px_52px] text-white lg:flex">
         <div className="absolute -right-[120px] -top-[120px] h-[340px] w-[340px] rounded-full bg-white/10" />
         <div className="absolute -left-[90px] bottom-[120px] h-[240px] w-[240px] rounded-full bg-white/[0.06]" />
-        <div className="relative flex items-center gap-2.5">
-          <div className="flex h-[38px] w-[38px] items-center justify-center rounded-[11px] bg-white font-bold text-[#2563EB]">
-            S
-          </div>
-          <div className="text-xl font-bold">Sổ Trọ</div>
-        </div>
+        <Link href="/gioi-thieu" className="relative w-fit">
+          <Logo inverted className="text-xl" />
+        </Link>
         <div className="relative">
           <h1 className="max-w-[480px] text-4xl font-bold leading-tight">
             Thu tiền nhà trọ gọn như ghi một trang sổ
@@ -109,10 +107,9 @@ export function AuthShell({
 
       <section className="flex flex-1 basis-[480px] flex-col justify-between gap-6 p-6 sm:p-[32px_40px]">
         <div className="flex items-center justify-between text-sm text-muted">
-          <span className="flex items-center gap-2 font-bold text-ink lg:invisible">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-white">S</span>
-            Sổ Trọ
-          </span>
+          <Link href="/gioi-thieu" className="text-ink lg:invisible">
+            <Logo />
+          </Link>
           <span>
             {topLink.text}{" "}
             <Link href={topLink.href} className="font-semibold text-primary-ink">

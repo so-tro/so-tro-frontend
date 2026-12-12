@@ -12,7 +12,7 @@ import { DepositSettlement } from "@/components/rooms/DepositSettlement";
 import { FinalReadings } from "@/components/rooms/FinalReadings";
 import { useRooms } from "@/components/rooms/useRooms";
 import { Field, Notice } from "@/components/ui/form";
-import { Button, Card, EmptyState, LoadError, PageHeader } from "@/components/ui/layout";
+import { Button, Card, EmptyState, LinkButton, LoadError, PageHeader } from "@/components/ui/layout";
 import { formatMonth } from "@/components/ui/MonthPicker";
 import { useSubmit } from "@/components/ui/useSubmit";
 import { toApiError, type ApiError } from "@/lib/api";
@@ -117,9 +117,9 @@ function CheckoutSteps({ property, room }: { property: Property; room: Room }) {
         title={`Trả phòng ${room.code}`}
         subtitle={`${tenancy.fullName} · ${property.name} · vào từ ${formatDate(tenancy.startDate)}`}
       >
-        <Link href="/rooms" className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold">
+        <LinkButton href="/rooms">
           Hủy
-        </Link>
+        </LinkButton>
       </PageHeader>
       {error && <Notice tone="error">{error.message}</Notice>}
 

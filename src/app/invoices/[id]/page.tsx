@@ -13,7 +13,7 @@ import { StatusBadge } from "@/components/invoices/StatusBadge";
 import { VoidForm } from "@/components/invoices/VoidForm";
 import { AppShell } from "@/components/layout/AppShell";
 import { Notice } from "@/components/ui/form";
-import { Card, InfoRow, LoadError, PageHeader } from "@/components/ui/layout";
+import { Card, InfoRow, LinkButton, LoadError, PageHeader } from "@/components/ui/layout";
 import { formatMonth } from "@/components/ui/MonthPicker";
 import { useSubmit } from "@/components/ui/useSubmit";
 import { toApiError, type ApiError } from "@/lib/api";
@@ -95,9 +95,9 @@ function InvoiceDetail() {
         title={invoice.code ? `Hóa đơn ${invoice.code}` : "Hóa đơn nháp"}
         subtitle={`Kỳ ${formatMonth(month)} · Phòng ${invoice.roomCode} · ${invoice.tenantName}`}
       >
-        <Link href={`/invoices?month=${month}`} className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold">
+        <LinkButton href={`/invoices?month=${month}`}>
           ‹ Danh sách
-        </Link>
+        </LinkButton>
       </PageHeader>
 
       {/* Thông báo */}
