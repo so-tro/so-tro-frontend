@@ -2,10 +2,14 @@ import { PropertySwitcher } from "@/components/properties/PropertySwitcher";
 import { Logo } from "@/components/ui/Logo";
 import { NavMenu } from "./NavMenu";
 
-/** Cột bên trái trên màn rộng: logo, nhà đang xem, menu. */
+/**
+ * Cột bên trái trên màn rộng: logo, nhà đang xem, menu.
+ * Ghim đứng yên theo khung nhìn (sticky + cao bằng màn hình), chỉ nội dung bên phải cuộn;
+ * màn thấp hơn menu thì cuộn riêng trong cột.
+ */
 export function Sidebar() {
   return (
-    <aside className="hidden w-64 shrink-0 flex-col gap-5 border-r border-line bg-surface px-4 py-5 md:flex">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 self-start flex-col gap-5 overflow-y-auto border-r border-line bg-surface px-4 py-5 md:flex">
       {/* Logo */}
       <Logo className="px-1.5" />
 
