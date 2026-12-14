@@ -12,21 +12,24 @@ import { Sidebar } from "./Sidebar";
 /**
  * Khung của các trang cần đăng nhập, đặt trong layout của nhóm (app) để giữ nguyên khi chuyển trang.
  * Chưa đăng nhập thì chuyển đi: trang chủ đưa khách sang trang giới thiệu, các trang khác sang /login.
+ * Admin không có nhà trọ nên được đưa sang khu quản trị.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user } = useAuth();
+  const isAdmin = user?.role === "Admin";
 
-  // ---- Chặn khách chưa đăng nhập ----
+  // ---- Chặn khách chưa đăng nhập, chuyển admin ----
   // Đọc địa chỉ trong effect thay vì dùng usePathname lúc render: hook đó chặn prerender các trang có tham số
   // như /invoices/[id] khi build.
   useEffect(() => {
     if (user === null) router.replace(window.location.pathname === "/" ? "/gioi-thieu" : "/login");
-  }, [user, router]);
+    else if (isAdmin) router.replace("/admin");
+  }, [user, isAdmin, router]);
 
   // Đang kiểm tra phiên thì hiện khung giữ chỗ; khách chưa đăng nhập đang được chuyển đi nên để trống.
   if (user === undefined) return <AppShellSkeleton />;
-  if (!user) return null;
+  if (!user || isAdmin) return null;
 
   return (
     <PropertyProvider>

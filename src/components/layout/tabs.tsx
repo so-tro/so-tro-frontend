@@ -1,6 +1,8 @@
 export type Tab = {
   label: string;
   href?: string;
+  /** Chỉ sáng khi đúng địa chỉ, không tính trang con. */
+  exact?: boolean;
   /** Các trang con cũng làm sáng tab này. */
   also?: string[];
   /** Phần ruột của icon, thẻ <svg> do NavMenu dựng. */
