@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LinkButton } from "@/components/ui/layout";
 import { Logo } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/lib/auth";
 
 const links = [
@@ -36,6 +37,7 @@ export function LandingHeader() {
 
         {/* Nút tài khoản. Lúc còn kiểm tra phiên vẫn hiện nút cho khách, vì người vào trang này phần lớn là khách mới. */}
         <div className="flex items-center justify-end gap-2">
+          <ThemeToggle />
           {user ? (
             <LinkButton href="/" variant="primary">
               Vào ứng dụng

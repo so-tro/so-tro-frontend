@@ -1,38 +1,65 @@
 @import "tailwindcss";
 
+/*
+ * Màu sáng và tối nằm chung một chỗ qua light-dark(); color-scheme quyết định dùng bộ nào.
+ * Mặc định theo thiết bị. Người dùng chọn cố định trong Cài đặt thì lib/theme.ts đặt data-theme trên <html>.
+ * color-scheme cũng làm thanh cuộn, lịch chọn tháng và các ô chọn gốc của trình duyệt đổi theo.
+ */
 :root {
-  --page: #f4f7fc;
-  --surface: #ffffff;
-  --line: #e2e8f3;
-  --ink: #0f172a;
-  --muted: #566176;
-  --primary: #2563eb;
-  --primary-ink: #1d4ed8;
-  --primary-soft: #e7effe;
-  --ok: #166534;
-  --ok-soft: #e3f4e8;
-  --warn: #92400e;
-  --warn-soft: #fef1d6;
-  --danger: #b42318;
-  --danger-soft: #fde9e7;
+  color-scheme: light dark;
+  --page: light-dark(#f4f7fc, #0a101c);
+  --surface: light-dark(#ffffff, #111a2c);
+  --line: light-dark(#e2e8f3, #24304a);
+  --ink: light-dark(#0f172a, #e8edf7);
+  --muted: light-dark(#566176, #9da9bf);
+  --primary: light-dark(#2563eb, #2f6feb);
+  --primary-ink: light-dark(#1d4ed8, #8eb1ff);
+  --primary-soft: light-dark(#e7effe, #172447);
+  --ok: light-dark(#166534, #6ee7a0);
+  --ok-soft: light-dark(#e3f4e8, #11301f);
+  --warn: light-dark(#92400e, #fbc864);
+  --warn-soft: light-dark(#fef1d6, #382a0b);
+  --danger: light-dark(#b42318, #ff9b93);
+  --danger-soft: light-dark(#fde9e7, #3b1a19);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/*
+ * Biểu tượng của nút đổi giao diện (ThemeToggle): mặt trăng khi đang sáng, mặt trời khi đang tối.
+ * Chọn bằng CSS theo cùng luật với màu ở trên nên đúng ngay lúc mở trang, không chờ JavaScript.
+ * Đổi tên hai class này thì sửa cả components/ui/ThemeToggle.tsx.
+ */
+.theme-icon-moon,
+.theme-icon-sun {
+  display: inline-flex;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+  display: inline-flex;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0a101c;
-    --surface: #111a2c;
-    --line: #24304a;
-    --ink: #e8edf7;
-    --muted: #9da9bf;
-    --primary: #2f6feb;
-    --primary-ink: #8eb1ff;
-    --primary-soft: #172447;
-    --ok: #6ee7a0;
-    --ok-soft: #11301f;
-    --warn: #fbc864;
-    --warn-soft: #382a0b;
-    --danger: #ff9b93;
-    --danger-soft: #3b1a19;
+  :root:not([data-theme="light"]) .theme-icon-moon {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    display: inline-flex;
   }
 }
 
