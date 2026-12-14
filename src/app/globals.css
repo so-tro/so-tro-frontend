@@ -31,6 +31,38 @@
   color-scheme: dark;
 }
 
+/*
+ * Biểu tượng của nút đổi giao diện (ThemeToggle): mặt trăng khi đang sáng, mặt trời khi đang tối.
+ * Chọn bằng CSS theo cùng luật với màu ở trên nên đúng ngay lúc mở trang, không chờ JavaScript.
+ * Đổi tên hai class này thì sửa cả components/ui/ThemeToggle.tsx.
+ */
+.theme-icon-moon,
+.theme-icon-sun {
+  display: inline-flex;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-moon {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    display: inline-flex;
+  }
+}
+
 @theme inline {
   --color-page: var(--page);
   --color-surface: var(--surface);

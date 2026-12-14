@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CheckIcon } from "@/components/ui/form";
 import { Logo } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const points = [
   "Chốt số điện nước và tính tiền tự động",
@@ -110,12 +111,15 @@ export function AuthShell({
           <Link href="/gioi-thieu" className="text-ink lg:invisible">
             <Logo />
           </Link>
-          <span>
-            {topLink.text}{" "}
-            <Link href={topLink.href} className="font-semibold text-primary-ink">
-              {topLink.label}
-            </Link>
-          </span>
+          <div className="flex items-center gap-3">
+            <span>
+              {topLink.text}{" "}
+              <Link href={topLink.href} className="font-semibold text-primary-ink">
+                {topLink.label}
+              </Link>
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
         <div className="mx-auto flex w-full max-w-[420px] flex-col gap-[18px]">{children}</div>
         <div className="flex flex-wrap justify-center gap-4 text-[13px] text-muted">

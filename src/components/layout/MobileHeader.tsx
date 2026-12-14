@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { PropertySwitcher } from "@/components/properties/PropertySwitcher";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/lib/auth";
 
 /** Thanh trên cùng ở điện thoại: nhà đang xem và lối vào tài khoản. */
@@ -13,6 +14,7 @@ export function MobileHeader() {
       <div className="flex min-w-0 flex-1 flex-col">
         <PropertySwitcher />
       </div>
+      <ThemeToggle />
       <Link
         href="/settings"
         aria-label="Tài khoản và cài đặt"
