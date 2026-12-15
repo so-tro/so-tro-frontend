@@ -4,6 +4,7 @@ import { LinkList } from "@/components/layout/LinkList";
 import { LogoutButton } from "@/components/layout/LogoutButton";
 import { BankAccountSection } from "@/components/settings/BankAccountSection";
 import { ProfileSection } from "@/components/settings/ProfileSection";
+import { InstallSection } from "@/components/settings/InstallSection";
 import { ThemeSection } from "@/components/settings/ThemeSection";
 import { Card, PageHeader } from "@/components/ui/layout";
 
@@ -23,6 +24,7 @@ export default function SettingsPage() {
         <div className="flex min-w-0 flex-col gap-5">
           <ProfileSection />
           <ThemeSection />
+          <InstallSection />
           <Card title="Nhà trọ">
             <LinkList links={links} />
           </Card>

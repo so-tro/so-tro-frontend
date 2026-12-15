@@ -9,6 +9,9 @@ export const THEME_KEY = "so-tro.theme";
 /** Phát khi đổi giao diện ở tab này, để các nơi đang hiện lựa chọn cập nhật theo. */
 export const THEME_EVENT = "so-tro:theme";
 
+/** Màu nền trang (--page trong globals.css), dùng cho thanh trạng thái điện thoại và manifest. */
+export const PAGE_COLORS = { light: "#f4f7fc", dark: "#0a101c" };
+
 // ---- Chạy trước khi vẽ trang ----
 
 /**
@@ -33,6 +36,16 @@ export function readTheme(): Theme {
 export function applyTheme(theme: Theme) {
   if (theme === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
+  applyThemeColor(theme);
+}
+
+// Thẻ theme-color chỉ tự theo thiết bị, nên khi chọn cố định phải đổi cả hai thẻ sang cùng một màu.
+function applyThemeColor(theme: Theme) {
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    const scheme = theme !== "system" ? theme : meta.media.includes("dark") ? "dark" : "light";
+    // Chỉ ghi khi khác, vì ThemeSync theo dõi chính thẻ này.
+    if (meta.content !== PAGE_COLORS[scheme]) meta.content = PAGE_COLORS[scheme];
+  });
 }
 
 /** Lưu lựa chọn, áp ngay và báo cho các nơi đang hiện lựa chọn. */
