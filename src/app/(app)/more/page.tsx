@@ -7,6 +7,7 @@ import { Card, PageHeader } from "@/components/ui/layout";
 // Các màn không có chỗ trên thanh tab của điện thoại.
 const links = [
   { href: "/rooms", title: "Phòng và khách", description: "Sơ đồ phòng, khách thuê, trả phòng" },
+  { href: "/reconcile", title: "Đối soát", description: "Tiền khách chuyển khoản, tự khớp hóa đơn" },
   { href: "/reports", title: "Báo cáo", description: "Phải thu, đã thu, điện nước theo tháng" },
   { href: "/properties", title: "Nhà trọ của tôi", description: "Tên và địa chỉ các nhà trọ" },
   { href: "/pricing", title: "Cấu hình giá", description: "Điện, nước, phí dịch vụ" },
