@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Field, Notice } from "@/components/ui/form";
 import { Modal, ModalActions } from "@/components/ui/Modal";
 import { MoneyField } from "@/components/ui/MoneyField";
@@ -81,11 +82,10 @@ export function TenancyForm({
         />
 
         {/* Đợt thuê */}
-        <Field
+        <DatePicker
           label="Ngày vào"
-          type="date"
           value={form.startDate}
-          onChange={(e) => set("startDate", e.target.value)}
+          onChange={(value) => set("startDate", value)}
           error={errors.startDate}
         />
         <MoneyField label="Giá thuê mỗi tháng" value={form.rentAmount} onChange={(v) => set("rentAmount", v)} />

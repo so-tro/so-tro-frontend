@@ -10,7 +10,8 @@ import { evaluate, kindsOf, meterKey, meterOf, toDrafts, toInput, type Drafts } 
 import { DepositSettlement } from "@/components/rooms/DepositSettlement";
 import { FinalReadings } from "@/components/rooms/FinalReadings";
 import { useRooms } from "@/components/rooms/useRooms";
-import { Field, Notice } from "@/components/ui/form";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Notice } from "@/components/ui/form";
 import { Button, Card, EmptyState, LinkButton, LoadError, PageHeader } from "@/components/ui/layout";
 import { formatMonth } from "@/components/ui/MonthPicker";
 import { FieldsSkeleton, PageSkeleton } from "@/components/ui/Skeleton";
@@ -125,13 +126,12 @@ function CheckoutSteps({ property, room }: { property: Property; room: Room }) {
         <div className="flex min-w-0 flex-col gap-5">
           {/* Bước 1: ngày đi và số cuối */}
           <Card title="Ngày trả và số điện nước cuối">
-            <Field
+            <DatePicker
               label="Ngày trả phòng"
-              type="date"
               min={tenancy.startDate}
               value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
+              onChange={(value) => {
+                setEndDate(value);
                 setPreview(null);
               }}
               hint="Tiền tính tròn tháng, không chia theo ngày."

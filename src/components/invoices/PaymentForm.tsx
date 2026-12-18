@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Field, Notice } from "@/components/ui/form";
 import { InfoRow } from "@/components/ui/layout";
 import { Modal, ModalActions } from "@/components/ui/Modal";
@@ -48,14 +49,7 @@ export function PaymentForm({
       />
       <form onSubmit={submit} className="flex flex-col gap-3.5">
         <MoneyField label="Số tiền thu lần này" value={amount} onChange={setAmount} />
-        <Field
-          label="Ngày thu"
-          type="date"
-          required
-          max={today()}
-          value={paidOn}
-          onChange={(e) => setPaidOn(e.target.value)}
-        />
+        <DatePicker label="Ngày thu" max={today()} value={paidOn} onChange={setPaidOn} />
         <Field label="Ghi chú" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
 
         {/* Kết quả sau khi ghi */}
